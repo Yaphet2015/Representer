@@ -67,6 +67,12 @@ button::-moz-focus-inner { border: 0; }
   border: 1px solid var(--edge); box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 12px -2px rgba(0,0,0,.12); }
 /* whole panel: frosted glass over the host page. --glass-a is .82, raised to .88 over dark / vivid pages (lib/glass.ts) */
 .rp-panel-glass { --glass-a: .82; --ink-3: var(--ink-2);
+  /* --line / --line-strong are opaque near-white (or near-black in dark theme), tuned for solid
+     surfaces. On this frosted panel the backdrop follows the host page, so a "light" hairline
+     can invert into a dirty pale streak (the session-chip row, markdown rules, …).
+     8% / 14% ink matches those tokens on white and stays a consistent step off the glass. */
+  --line: color-mix(in srgb, var(--ink) 8%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 14%, transparent);
   background: rgba(var(--glass-rgb),var(--glass-a)); -webkit-backdrop-filter: blur(28px) saturate(1.1); backdrop-filter: blur(28px) saturate(1.1);
   border: 1px solid var(--edge); box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 24px 60px -12px rgba(0,0,0,.35);
   transition: background-color 300ms ease; }
