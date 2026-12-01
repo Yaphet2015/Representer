@@ -23,8 +23,8 @@ describe('opaque --line on frosted glass over the host page', () => {
     expect(luminance(LINE)).toBeGreaterThan(luminance(dark));
   });
 
-  it('an 8% ink mix stays darker than the glass on both light and dark pages', () => {
-    const ink = { r: 33, g: 33, b: 33, a: 0.08 };
+  it('a 16% ink mix stays darker than the glass on both light and dark pages', () => {
+    const ink = { r: 33, g: 33, b: 33, a: 0.16 };
     for (const page of [c('#fafaf7'), c('#0b0b16')]) {
       const g = glass(GLASS_STRONG, page);
       expect(luminance(over(ink, g)), `#${page.r}`).toBeLessThan(luminance(g));
@@ -38,8 +38,8 @@ describe('panel hairline tokens', () => {
   const chips = readFileSync('components/SessionChips.tsx', 'utf8');
 
   it('the frosted panel redefines --line and --line-strong as opaque-safe ink mixes', () => {
-    expect(rule).toContain('--line: color-mix(in srgb, var(--ink) 8%, transparent)');
-    expect(rule).toContain('--line-strong: color-mix(in srgb, var(--ink) 14%, transparent)');
+    expect(rule).toContain('--line: color-mix(in srgb, var(--ink) 16%, transparent)');
+    expect(rule).toContain('--line-strong: color-mix(in srgb, var(--ink) 24%, transparent)');
   });
 
   it('the session-chip row still uses the shared --line token, not a one-off color', () => {

@@ -70,9 +70,10 @@ button::-moz-focus-inner { border: 0; }
   /* --line / --line-strong are opaque near-white (or near-black in dark theme), tuned for solid
      surfaces. On this frosted panel the backdrop follows the host page, so a "light" hairline
      can invert into a dirty pale streak (the session-chip row, markdown rules, …).
-     8% / 14% ink matches those tokens on white and stays a consistent step off the glass. */
-  --line: color-mix(in srgb, var(--ink) 8%, transparent);
-  --line-strong: color-mix(in srgb, var(--ink) 14%, transparent);
+     16% / 24% ink stays darker than the glass on both light and dark pages without becoming
+     a heavy rule. */
+  --line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 24%, transparent);
   background: rgba(var(--glass-rgb),var(--glass-a)); -webkit-backdrop-filter: blur(28px) saturate(1.1); backdrop-filter: blur(28px) saturate(1.1);
   border: 1px solid var(--edge); box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 24px 60px -12px rgba(0,0,0,.35);
   transition: background-color 300ms ease; }
