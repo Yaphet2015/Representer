@@ -139,10 +139,11 @@ export function Chat({ url, pageTitle, disabled = false, hasSummary, getPage, sc
 
   return (
     <div className="relative flex h-full flex-col">
-      {state && <div className="mt-10 shrink-0"><SessionChips state={state} onSwitch={switchTo} onClose={closeIt} onNew={() => { void openNew(); }} disabled={busy || disabled} /></div>}
-      {/* without side chats the messages start under the floating capsule and scroll beneath it; the bottom padding lets the last message scroll clear of the floating composer */}
-      <div ref={scrollRef} className={`rp-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 ${state ? 'pt-3' : 'pt-14'} pb-[150px]`}>
-        {!state && <SettingsLead className="-mx-4 -mt-14 h-14" />}
+      {/* same quiet settings control as Overview: top-left in the capsule row; session chips stay on the next row so they are not squeezed */}
+      <SettingsLead className="h-11 shrink-0" />
+      {state && <div className="shrink-0"><SessionChips state={state} onSwitch={switchTo} onClose={closeIt} onNew={() => { void openNew(); }} disabled={busy || disabled} /></div>}
+      {/* messages start under the session row (or the capsule, before sessions load) and scroll beneath it; the bottom padding lets the last message scroll clear of the floating composer */}
+      <div ref={scrollRef} className="rp-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 pt-3 pb-[150px]">
         {!messages.length && (
           <p className="pt-8 text-center text-[13px] leading-relaxed text-ink-3">
             {sid === MAIN_ID ? t.emptyMain : state && getSession(state, sid)?.parent ? t.emptySide : t.emptyChat}<br />{!hasSummary && <><span data-no-summary-note>{t.noSummaryChat}</span><br /></>}<span data-quick-hint>{t.quickHintPre}<span className="text-ink-2">+</span>{t.quickHintMid}<span className="text-ink-2">/</span>{t.quickHintPost}</span>
