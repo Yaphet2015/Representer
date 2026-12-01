@@ -129,7 +129,9 @@ describe('settings icon in the scrolling lead', () => {
     expect(cap).not.toContain('SettingsLead');
     expect(app).toContain('absolute right-2 top-1.5');
     const chat = readFileSync('components/Chat.tsx', 'utf8');
-    expect(chat).toContain('{!state && <SettingsLead className="-mx-4 -mt-14 h-14" />}');
+    expect(chat).toContain('<SettingsLead className="h-11 shrink-0" />');
+    expect(chat).not.toMatch(/!state && <SettingsLead/);
+    expect(chat.indexOf('<SettingsLead')).toBeLessThan(chat.indexOf('<SessionChips'));
     const pdf = readFileSync('components/pdf/PdfPanel.tsx', 'utf8');
     expect(pdf).toContain('openOptionsPage');
     expect(pdf).toContain('{t.settingsShort}</Button>');

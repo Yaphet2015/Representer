@@ -144,3 +144,30 @@ describe('new conversation tab and slash commands (no model)', () => {
     expect(connect).not.toHaveBeenCalled();
   });
 });
+
+describe('settings button on the chat tab', () => {
+  it('shows the same settings control after sessions load, beside the chips rather than inside them, and opens options through rpc', async () => {
+    await renderChat();
+    const btn = host.querySelector<HTMLButtonElement>('[data-settings]');
+    expect(btn).toBeTruthy();
+    expect(btn!.getAttribute('aria-label')).toBe(t.settingsShort);
+    const chips = host.querySelector('[data-session-chips]');
+    expect(chips).toBeTruthy();
+    expect(host.querySelector('[data-new-tab]')).toBeTruthy();
+    expect(chips!.querySelector('[data-settings]')).toBeNull();
+    const lead = host.querySelector('[data-settings-lead]');
+    expect(lead).toBeTruthy();
+    expect(lead!.className).toMatch(/\bh-11\b/);
+    expect(lead!.className).not.toMatch(/\b(fixed|sticky|absolute)\b/);
+    expect(lead!.compareDocumentPosition(chips!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await act(async () => { btn!.click(); });
+    expect(vi.mocked(rpc).mock.calls.filter((c) => c[0] === 'openOptions')).toEqual([['openOptions', {}]]);
+  });
+
+  it('shows the settings control before sessions have loaded', async () => {
+    vi.mocked(rpc).mockImplementation((type: string) => new Promise(() => { void type; }));
+    await act(async () => root.render(<Chat url="https://example.test/page" pageTitle="Page" hasSummary getPage={async () => ({ title: 'Page', content: 'body' })} />));
+    expect(host.querySelector('[data-settings]')).toBeTruthy();
+    expect(host.querySelector('[data-session-chips]')).toBeNull();
+  });
+});
