@@ -1,6 +1,6 @@
 /** Loaded only by the PDF side panel after the user opens an authorized sidebar. Never imported by the webpage bundle. */
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
 import { operatorListHasImages } from './pdf-render';
 import { currentLang, messages, type Lang } from './i18n';
 import { PDF_MAX_CHARS, PDF_MAX_PAGES, joinPdfTextItems, pdfTextDocument, readPdfBytes, type PdfText } from './pdf-text';

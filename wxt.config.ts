@@ -20,7 +20,9 @@ export default defineConfig({
     }
   } },
   filterEntrypoints: ['background', 'content', 'options', ...(DIAG ? ['diag'] : []), ...(ENTRY_DIAG ? ['entry-check'] : []), 'pdf-panel'],
-  vite: () => ({ define: { __RP_BUILD__: JSON.stringify(BUILD) } }),
+  // CWS Red Titanium (v0.1.24) flagged the minified PDF.js worker and the
+  // minified core-js Object.create polyfill inside the pdf-render chunk.
+  vite: () => ({ define: { __RP_BUILD__: JSON.stringify(BUILD) }, build: { minify: false } }),
   manifest: {
     name: '__MSG_extName__',
     minimum_chrome_version: '119',
