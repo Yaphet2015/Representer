@@ -2,10 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import '../lib/pdfjs-modern-polyfills.mjs';
+import { GlobalWorkerOptions } from 'pdfjs-dist/build/pdf.mjs';
 import { readPdf } from '../lib/pdf-read';
 const root = fileURLToPath(new URL('../node_modules/pdfjs-dist/', import.meta.url));
-GlobalWorkerOptions.workerSrc = root + 'legacy/build/pdf.worker.mjs';
+GlobalWorkerOptions.workerSrc = fileURLToPath(new URL('../lib/pdfjs-worker.mjs', import.meta.url));
 afterEach(() => vi.unstubAllGlobals());
 function fixture(name: string) {
   const bytes = readFileSync(new URL('./fixtures/' + name, import.meta.url));
