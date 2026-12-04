@@ -20,8 +20,10 @@ export default defineConfig({
     }
   } },
   filterEntrypoints: ['background', 'content', 'options', ...(DIAG ? ['diag'] : []), ...(ENTRY_DIAG ? ['entry-check'] : []), 'pdf-panel'],
-  // CWS Red Titanium (v0.1.24) flagged the minified PDF.js worker and the
-  // minified core-js Object.create polyfill inside the pdf-render chunk.
+  // CWS Red Titanium flagged a minified (v0.1.24) then readable (v0.1.25)
+  // core-js Object.create polyfill from the PDF.js legacy build. Keep minify
+  // off so vendor identifiers are not remangled; the modern pdf.js build is
+  // imported so that polyfill is not shipped at all.
   vite: () => ({ define: { __RP_BUILD__: JSON.stringify(BUILD) }, build: { minify: false } }),
   manifest: {
     name: '__MSG_extName__',

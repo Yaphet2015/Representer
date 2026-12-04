@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import '../lib/pdfjs-modern-polyfills.mjs';
+import { GlobalWorkerOptions } from 'pdfjs-dist/build/pdf.mjs';
 import { OVERVIEW_INLINE_MAX, overviewInput, overviewTools, runOverviewAgent, createOverviewDraft } from '../lib/overview-agent';
 import { chunkContent } from '../lib/chunked-overview';
 import { firstBlockIdForPage, inspectCaption, inspectPdfPageTools, isImageInputRejected, createPdfVisualSession, PDF_INSPECT_MAX_PAGES, VISION_UNSUPPORTED } from '../lib/pdf-visual';
@@ -13,7 +14,7 @@ import { buildModels } from '../lib/llm';
 import { nodeCanvasFactory } from './pdf-canvas';
 
 const root = fileURLToPath(new URL('../node_modules/pdfjs-dist/', import.meta.url));
-GlobalWorkerOptions.workerSrc = root + 'legacy/build/pdf.worker.mjs';
+GlobalWorkerOptions.workerSrc = fileURLToPath(new URL('../lib/pdfjs-worker.mjs', import.meta.url));
 const visualBytes = readFileSync(new URL('./fixtures/pdf-visual.pdf', import.meta.url));
 
 afterEach(() => vi.unstubAllGlobals());

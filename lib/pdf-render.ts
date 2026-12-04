@@ -1,5 +1,6 @@
 /** Render one PDF page to an image. Loaded only with the PDF panel/parser, never by the webpage bundle. */
-import { OPS, getDocument, type PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import './pdfjs-modern-polyfills.mjs';
+import { OPS, getDocument, type PDFDocumentProxy } from 'pdfjs-dist/build/pdf.mjs';
 
 export const PDF_RENDER_MAX_EDGE = 1280;
 export const PDF_RENDER_PNG_SOFT_MAX = 1_200_000;
@@ -131,7 +132,7 @@ export function createPdfRenderBackend(opts: PdfRenderBackendOptions) {
   };
 }
 
-export async function pageHasPaintedImages(pdf: import('pdfjs-dist/legacy/build/pdf.mjs').PDFDocumentProxy, pageNumber: number): Promise<boolean> {
+export async function pageHasPaintedImages(pdf: PDFDocumentProxy, pageNumber: number): Promise<boolean> {
   const page = await pdf.getPage(pageNumber);
   try {
     const ops = await page.getOperatorList();
