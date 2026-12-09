@@ -149,8 +149,10 @@ export function ByokForm({ onDone, onLater }: { onDone: (configured: boolean) =>
             models={models} loading={mLoading} error={mError} onRefresh={fetchModels} canFetch={canFetch} />
         </label>
 
-        <div className="flex items-start justify-between gap-3 border-t border-line pt-4">
-          <div className="min-w-0 text-[12.5px]" data-test-result>
+        {/* Stacked: the hint gets the full card width (no orphan last character in Chinese),
+            and the test button sits on its own row, right-aligned. */}
+        <div className="flex flex-col gap-3 border-t border-line pt-4" data-test-row>
+          <div className="text-[12.5px] leading-relaxed" data-test-result>
             {conn.state === 'idle' && <span className="text-ink-3">{t.footUntested}</span>}
             {conn.state === 'testing' && <span className="text-ink-2">{t.footTesting(s.model)}</span>}
             {conn.state === 'ok' && <span className="text-green">{t.testOk(conn.ms, conn.reply)}</span>}
@@ -164,7 +166,7 @@ export function ByokForm({ onDone, onLater }: { onDone: (configured: boolean) =>
               </span>
             )}
           </div>
-          <Button variant="secondary" size="sm" className="shrink-0" onClick={runTest} disabled={conn.state !== 'testing' && (!s.model || !canFetch)} data-test-conn>
+          <Button variant="secondary" size="sm" className="self-end" onClick={runTest} disabled={conn.state !== 'testing' && (!s.model || !canFetch)} data-test-conn>
             {conn.state === 'testing' ? t.cancel : t.testConnection}
           </Button>
         </div>

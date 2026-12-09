@@ -53,7 +53,7 @@ export function OnboardingApp({ initialStep = 1 as Step }: { initialStep?: Step 
         step === 3 || done ? 'min-[900px]:grid-cols-[minmax(0,1fr)_440px]' : 'min-[900px]:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]',
       )}>
         {/* Visual column — same window mock across screens 1–2; fades on 3 / done */}
-        <div className={cn('order-2 min-[900px]:order-1', (step === 3 || done) && 'opacity-40 max-[899px]:hidden')}>
+        <div className={cn('order-2 min-[900px]:order-1', (step === 3 || done) && 'opacity-[0.68] max-[899px]:hidden')}>
           {(step === 1 || (step === 3 && !done) || (done && !configured)) && (
             <BrowserMock lang={lang} mode="overview" animateIn={step === 1} pdfBadge={undefined} />
           )}
@@ -66,7 +66,7 @@ export function OnboardingApp({ initialStep = 1 as Step }: { initialStep?: Step 
           {!done && step === 1 && (
             <div className="rp-copy-in" data-screen="1">
               <h1 className="text-[clamp(28px,4vw,40px)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink [font-family:ui-serif,Georgia,'Times New Roman',serif]">
-                {t.onboardPainTitle}
+                <HeadlineLines text={t.onboardPainTitle} />
               </h1>
               <p className="mt-3 text-[16px] leading-relaxed text-ink-2">{t.onboardPainSub(mod)}</p>
               <div className="mt-8">
@@ -78,7 +78,7 @@ export function OnboardingApp({ initialStep = 1 as Step }: { initialStep?: Step 
           {!done && step === 2 && (
             <div className="rp-copy-in" data-screen="2">
               <h1 className="text-[clamp(28px,4vw,40px)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink [font-family:ui-serif,Georgia,'Times New Roman',serif]">
-                {t.onboardFeatureTitle}
+                <HeadlineLines text={t.onboardFeatureTitle} />
               </h1>
               <p className="mt-3 text-[16px] leading-relaxed text-ink-2">{t.onboardFeatureSub}</p>
               <div className="mt-8 flex items-center gap-4">
@@ -118,6 +118,19 @@ export function OnboardingApp({ initialStep = 1 as Step }: { initialStep?: Step 
         </div>
       </main>
     </div>
+  );
+}
+
+/** Renders a headline with explicit line breaks ('\n') at its punctuation beats, so a
+ *  trailing character never ends up alone on the second line. */
+function HeadlineLines({ text }: { text: string }) {
+  const lines = text.split('\n');
+  return (
+    <>
+      {lines.map((line, i) => (
+        <span key={i} className="block">{line}</span>
+      ))}
+    </>
   );
 }
 

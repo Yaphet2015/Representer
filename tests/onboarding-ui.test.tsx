@@ -46,7 +46,10 @@ describe('OnboardingApp', () => {
   it('skip jumps to the BYOK screen', async () => {
     expect(skipToByok()).toBe(3);
     render(<FixedLang lang="zh-CN"><OnboardingApp /></FixedLang>);
-    expect(screen.getByText('长文读不完，重点抓不住。')).toBeTruthy();
+    // Headline is split into two block lines at the comma; textContent keeps the full sentence.
+    const h1 = document.querySelector('[data-screen="1"] h1')!;
+    expect(h1.textContent).toBe('长文读不完，重点抓不住。');
+    expect([...h1.querySelectorAll('span')].map((n) => n.textContent)).toEqual(['长文读不完，', '重点抓不住。']);
     fireEvent.click(screen.getByRole('button', { name: '跳过' }));
     await waitFor(() => expect(screen.getByText('连上你的模型')).toBeTruthy());
     expect(document.querySelector('[data-step="3"]')).toBeTruthy();

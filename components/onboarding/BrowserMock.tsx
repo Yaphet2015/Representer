@@ -3,6 +3,9 @@ import type { Lang } from '@/lib/i18n';
 
 export type MockMode = 'overview' | 'chat';
 
+/** Intrinsic size shared by the four panel shots (aspect 1:2). */
+const PANEL_SIZE = { width: 760, height: 1520 };
+
 function asset(path: string): string {
   try { return chrome.runtime.getURL(path); } catch { return path; }
 }
@@ -13,7 +16,7 @@ export function BrowserMock({ lang, mode, animateIn, className, pdfBadge }: {
 }) {
   const tag = lang === 'zh-CN' ? 'zh' : 'en';
   const page = asset(`onboarding/page-${tag}.jpg`);
-  const panel = asset(`onboarding/panel-${mode === 'chat' ? 'chat' : 'overview'}-${tag}.jpg`);
+  const panel = asset(`onboarding/panel-${mode === 'chat' ? 'chat' : 'overview'}-${tag}.png`);
 
   return (
     <div className={cn('relative w-full overflow-hidden rounded-[14px] bg-surface shadow-float', className)} data-browser-mock data-mode={mode}>
@@ -32,9 +35,11 @@ export function BrowserMock({ lang, mode, animateIn, className, pdfBadge }: {
       </div>
       <div className="relative aspect-[16/10] bg-page">
         <img src={page} alt="" className="absolute inset-0 h-full w-full object-cover object-left-top" draggable={false} />
+        {/* Frame is pinned top+bottom and takes its width from the image aspect ratio, so the
+            whole panel (tabs, header icons, input) is always visible — never cropped. */}
         <div
           className={cn(
-            'absolute bottom-[4%] right-[2.5%] top-[3%] w-[34%] overflow-hidden rounded-[12px] bg-surface shadow-float',
+            'absolute bottom-[4%] right-[2.5%] top-[3%] aspect-[1/2] w-auto drop-shadow-[0_6px_18px_rgba(0,0,0,0.14)]',
             animateIn && 'rp-panel-slide',
           )}
           data-side-panel
@@ -43,7 +48,9 @@ export function BrowserMock({ lang, mode, animateIn, className, pdfBadge }: {
             key={mode}
             src={panel}
             alt=""
-            className={cn('h-full w-full object-cover object-top', mode === 'chat' && 'rp-panel-fade')}
+            width={PANEL_SIZE.width}
+            height={PANEL_SIZE.height}
+            className={cn('block h-full w-full object-contain', mode === 'chat' && 'rp-panel-fade')}
             draggable={false}
           />
         </div>

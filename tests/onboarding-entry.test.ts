@@ -12,6 +12,6 @@ describe('onboarding entrypoint wiring', () => {
     expect(bg).toMatch(/reason !== 'install'/);
     expect(bg).toMatch(/onboarding\.html/);
     expect(existsSync('public/onboarding/page-en.jpg')).toBe(true);
-    expect(existsSync('public/onboarding/panel-chat-zh.jpg')).toBe(true);
+    expect(existsSync('public/onboarding/panel-chat-zh.png')).toBe(true);
   });
 });
