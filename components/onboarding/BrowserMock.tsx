@@ -3,8 +3,9 @@ import type { Lang } from '@/lib/i18n';
 
 export type MockMode = 'overview' | 'chat';
 
-/** Intrinsic size shared by the four panel shots (aspect 1:2). */
-const PANEL_SIZE = { width: 760, height: 1520 };
+/** Intrinsic size shared by the four panel shots. Empty lower area of the overview shots is cropped
+ *  so the panel is wider and its text reads larger; chat shots use the same canvas. */
+const PANEL_SIZE = { width: 760, height: 1120 };
 
 function asset(path: string): string {
   try { return chrome.runtime.getURL(path); } catch { return path; }
@@ -39,7 +40,7 @@ export function BrowserMock({ lang, mode, animateIn, className, pdfBadge }: {
             whole panel (tabs, header icons, input) is always visible — never cropped. */}
         <div
           className={cn(
-            'absolute bottom-[4%] right-[2.5%] top-[3%] aspect-[1/2] w-auto drop-shadow-[0_6px_18px_rgba(0,0,0,0.14)]',
+            'absolute bottom-[4%] right-[2.5%] top-[3%] aspect-[760/1120] w-auto drop-shadow-[0_6px_18px_rgba(0,0,0,0.14)]',
             animateIn && 'rp-panel-slide',
           )}
           data-side-panel
