@@ -13,13 +13,13 @@ it.each([false, true])('the real worker entry registers commands synchronously w
   const query = vi.fn(() => { throw new Error('Do not query a different tab'); });
   vi.stubGlobal('defineBackground', (main: () => void) => main);
   vi.stubGlobal('chrome', {
-    runtime: { id: 'ext', onMessage: event(), onConnect: event(), sendMessage: async () => {}, getURL: (path: string) => `chrome-extension://ext${path}` },
+    runtime: { id: 'ext', onMessage: event(), onConnect: event(), onInstalled: event(), sendMessage: async () => {}, getURL: (path: string) => `chrome-extension://ext${path}` },
     storage: { local: { get: localGet }, session: { get: vi.fn(pending), set: async () => {}, remove: async () => {} } },
     action: { onClicked: event(), setBadgeText: async () => {}, setTitle: async () => {} },
     commands: { onCommand: { addListener: (listener: typeof commands[number]) => commands.push(listener) } },
     sidePanel: { setOptions: vi.fn(pending), setPanelBehavior: vi.fn(pending), open,
       onClosed: { addListener: panelClosed }, onOpened: { addListener: panelOpened } },
-    tabs: { get: async (id: number) => ({ id, active: true }), onUpdated: event(), onRemoved: event(), query, sendMessage: async () => {} },
+    tabs: { create: vi.fn(async () => ({})), get: async (id: number) => ({ id, active: true }), onUpdated: event(), onRemoved: event(), query, sendMessage: async () => {} },
     scripting: { executeScript: (_injection: unknown, callback: (results: unknown) => void) => callback([{ frameId: 0, documentId: 'doc-8', result: { url: 'https://files.example.org/resource', mime: 'application/pdf' } }]) },
   });
   const start: unknown = (await import('../entrypoints/background')).default;

@@ -129,7 +129,11 @@ function Options() {
             </li>
           ))}
         </ul>
-        {version && <div className="mt-auto hidden px-5 pb-5 text-[12px] text-ink-3 min-[860px]:block">v{version}</div>}
+        <div className="mt-auto hidden space-y-2 px-5 pb-5 min-[860px]:block">
+          <button type="button" data-open-onboarding className="block text-left text-[12px] text-ink-3 hover:text-ink-2 hover:underline"
+            onClick={() => chrome.tabs.create({ url: chrome.runtime.getURL('onboarding.html') })}>{t.onboardShowAgain}</button>
+          {version && <div className="text-[12px] text-ink-3">v{version}</div>}
+        </div>
       </nav>
 
       <main className="relative min-w-0 flex-1">
