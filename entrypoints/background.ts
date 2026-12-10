@@ -34,6 +34,12 @@ export default defineBackground(() => {
   // (PDF → side panel, webpage → overlay). Do not query or await before sidePanel.open().
   installPdfEntry(toggle);
 
+  // First install only: open the onboarding tab (not on update/reload).
+  chrome.runtime.onInstalled.addListener((details) => {
+    if (details.reason !== 'install') return;
+    void chrome.tabs.create({ url: chrome.runtime.getURL('onboarding.html') });
+  });
+
   type Handlers = { [K in MsgType]: (req: Api[K]['req']) => Promise<Api[K]['res']> };
   const handlers: Handlers = {
     getCached: async ({ url, hash }) => ({ cached: await cache.getSummary(url, hash) }),

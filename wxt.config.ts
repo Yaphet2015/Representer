@@ -19,7 +19,7 @@ export default defineConfig({
       for (const name of readdirSync(base)) files.push({ absoluteSrc: new URL(name, base).pathname, relativeDest: `pdf-assets/${dir}/${name}` });
     }
   } },
-  filterEntrypoints: ['background', 'content', 'options', ...(DIAG ? ['diag'] : []), ...(ENTRY_DIAG ? ['entry-check'] : []), 'pdf-panel'],
+  filterEntrypoints: ['background', 'content', 'options', 'onboarding', ...(DIAG ? ['diag'] : []), ...(ENTRY_DIAG ? ['entry-check'] : []), 'pdf-panel'],
   // CWS Red Titanium flagged a minified (v0.1.24) then readable (v0.1.25)
   // core-js Object.create polyfill from the PDF.js legacy build. Keep minify
   // off so vendor identifiers are not remangled; the modern pdf.js build is

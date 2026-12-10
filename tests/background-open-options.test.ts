@@ -13,7 +13,7 @@ it('the worker opens the options page when it receives openOptions', async () =>
     runtime: {
       id: 'ext',
       onMessage: { addListener: (f: (typeof onMessage)[number]) => onMessage.push(f) },
-      onConnect: event(),
+      onConnect: event(), onInstalled: event(),
       sendMessage: async () => {},
       getURL: (path: string) => `chrome-extension://ext${path}`,
       openOptionsPage,
@@ -23,7 +23,7 @@ it('the worker opens the options page when it receives openOptions', async () =>
     commands: { onCommand: { addListener: vi.fn() } },
     sidePanel: { setOptions: vi.fn(pending), setPanelBehavior: vi.fn(pending), open: vi.fn(async () => {}),
       onClosed: { addListener: vi.fn() }, onOpened: { addListener: vi.fn() } },
-    tabs: { get: async (id: number) => ({ id, active: true }), onUpdated: event(), onRemoved: event(), query: vi.fn(), sendMessage: async () => {} },
+    tabs: { create: vi.fn(async () => ({})), get: async (id: number) => ({ id, active: true }), onUpdated: event(), onRemoved: event(), query: vi.fn(), sendMessage: async () => {} },
     scripting: { executeScript: vi.fn() },
   });
 

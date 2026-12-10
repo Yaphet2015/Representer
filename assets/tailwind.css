@@ -87,3 +87,24 @@ button::-moz-focus-inner { border: 0; }
 .rp-panel-glass[data-theme="dark"] .rp-session-chips {
   box-shadow: inset 0 -1px 0 var(--edge);
 }
+
+
+/* Onboarding: one motion at a time; honor reduced-motion */
+.rp-copy-in { animation: rp-copy-in 420ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.rp-panel-slide { animation: rp-panel-slide 560ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.rp-panel-fade { animation: rp-panel-fade 360ms ease-out both; }
+@keyframes rp-copy-in {
+  from { opacity: 0; filter: blur(4px); transform: translateY(6px); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+@keyframes rp-panel-slide {
+  from { opacity: 0; transform: translateX(18%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rp-panel-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-copy-in, .rp-panel-slide, .rp-panel-fade { animation: none; }
+}
