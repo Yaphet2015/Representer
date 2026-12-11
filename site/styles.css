@@ -84,6 +84,41 @@ img { display: block; max-width: 100%; }
   color: var(--ink-2);
 }
 .link-quiet { color: var(--ink-2); }
+/* language switch: quiet "中 / EN", active language in ink */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 2px;
+  font-size: 13.5px;
+  line-height: 1;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.lang-switch button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink-2);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 150ms ease;
+}
+.lang-switch button:hover { color: var(--ink); }
+.lang-switch button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 500;
+  cursor: default;
+}
+.lang-switch button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.lang-switch .sep { color: var(--ink-3); }
 .btn-pill {
   display: inline-flex;
   align-items: center;
@@ -582,4 +617,33 @@ h2 .cmdi {
   h1 { font-size: 40px; }
   h2 { font-size: 32px; }
   .chips { flex-wrap: wrap; }
+}
+
+/* narrow header: keep brand, language switch, GitHub and the button on one line */
+@media (max-width: 560px) {
+  .topbar { padding: 0 16px; gap: 12px; }
+  .topbar-right { gap: 14px; margin-left: auto; }
+  .brand { flex: none; }
+  .brand span, .topbar-right > a { white-space: nowrap; }
+  .lang-switch { flex: none; margin-right: 0; }
+  .topbar .btn-pill { flex: none; padding: 0 14px; white-space: nowrap; }
+}
+
+/* English copy is longer: keep buttons and links on one line, and let provider chips wrap instead of spilling out of the card */
+html[data-lang="en"] .btn-pill,
+html[data-lang="en"] .link-blue { white-space: nowrap; }
+/* the English labels are wider than the Chinese ones, so below the desktop layout the chips wrap */
+@media (max-width: 1399px) {
+  html[data-lang="en"] .chips { flex-wrap: wrap; }
+}
+html[data-lang="en"] .actions { flex-wrap: wrap; row-gap: 14px; }
+
+/* English, narrow screens: the call-to-action button reaches the footer, so put the footer in normal flow below it */
+@media (max-width: 899px) {
+  html[data-lang="en"] .cta-section { flex-direction: column; padding-bottom: 32px; }
+  html[data-lang="en"] .foot {
+    position: static;
+    align-self: flex-start;
+    margin: 40px 0 0;
+  }
 }
