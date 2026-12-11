@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Representer — 网页 AI 总结与继续对话</title>
+  <meta name="description" content="Representer 是开源、BYOK 的 Chrome 扩展：按一下 ⌘E / Ctrl+E，在网页右侧生成带高亮的概览和分节要点，还能接着追问。兼容 OpenAI、OpenRouter、DeepSeek、Ollama，数据只保存在本地浏览器。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Representer" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="Representer — 网页 AI 总结与继续对话" />
+  <meta property="og:description" content="Representer 是开源、BYOK 的 Chrome 扩展：按一下 ⌘E / Ctrl+E，在网页右侧生成带高亮的概览和分节要点，还能接着追问。兼容 OpenAI、OpenRouter、DeepSeek、Ollama，数据只保存在本地浏览器。" />
+  <meta property="og:image" content="assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Representer 在维基百科页面右侧显示概览面板" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="assets/icon-32.png" />
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#hero">
+      <img src="assets/icon-32.png" alt="" width="22" height="22" />
+      <span>Representer</span>
+    </a>
+    <div class="topbar-right">
+      <a class="link-quiet" href="https://github.com/Yaphet2015/Representer" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn-pill" href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener">添加到 Chrome</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 01 首屏 -->
+    <section class="section spread-section" id="hero" data-section="hero">
+      <div class="spread">
+        <div class="visual">
+          <div class="browser">
+            <div class="chrome">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="url">en.wikipedia.org/wiki/Attention_Is_All_You_Need</span>
+            </div>
+            <div class="bbody">
+              <img class="pg" src="assets/page-wiki.png" alt="" />
+              <div class="panel is-on">
+                <img src="assets/panel-overview-zh.png" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="copy">
+          <p class="kicker"><span class="n">01</span><span class="t">为什么需要</span></p>
+          <h1>长文读不完，<br />重点抓不住。</h1>
+          <p class="sub">按一下 <kbd><svg class="cmdi" viewBox="0 -100 1000 1000" aria-hidden="true"><g transform="translate(0,824) scale(1,-1)"><path d="M636 670C636 591 636 555 636 555C530 555 470 555 364 555C364 555 364 591 364 670C364 755 295 824 209 824C124 824 55 755 55 670C55 584 124 515 209 515C288 515 324 515 324 515C324 409 324 351 324 245C324 245 288 245 209 245C124 245 55 176 55 90C55 5 124 -64 209 -64C295 -64 364 5 364 90C364 169 364 205 364 205C470 205 530 205 636 205C636 205 636 169 636 90C636 5 705 -64 791 -64C876 -64 945 5 945 90C945 176 876 245 791 245C712 245 676 245 676 245C676 351 676 409 676 515C676 515 712 515 791 515C876 515 945 584 945 670C945 755 876 824 791 824C705 824 636 755 636 670ZM95 670C95 733 146 784 209 784C272 784 324 733 324 670C324 591 324 555 324 555C324 555 288 555 209 555C146 555 95 606 95 670ZM676 670C676 733 728 784 791 784C854 784 905 733 905 670C905 606 854 555 791 555C712 555 676 555 676 555C676 555 676 591 676 670ZM364 515H636C636 409 636 351 636 245C530 245 470 245 364 245C364 351 364 409 364 515ZM95 90C95 154 146 205 209 205C288 205 324 205 324 205C324 205 324 169 324 90C324 27 272 -24 209 -24C146 -24 95 27 95 90ZM791 205C854 205 905 154 905 90C905 27 854 -24 791 -24C728 -24 676 27 676 90C676 169 676 205 676 205C676 205 712 205 791 205Z" fill="currentColor"/></g></svg></kbd> <kbd>E</kbd>，右侧给你一份概览。</p>
+          <div class="actions">
+            <a class="btn-pill lg" href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener">添加到 Chrome</a>
+            <a class="link-blue" href="https://github.com/Yaphet2015/Representer" target="_blank" rel="noopener">在 GitHub 查看源码 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 它怎么工作 · 钉住三拍 -->
+    <section class="demo-track" id="demo" data-section="demo">
+      <div class="demo-sticky">
+        <div class="spread">
+          <div class="visual">
+            <div class="browser" id="demoBrowser" data-beat="0">
+              <div class="chrome">
+                <span class="dots"><i></i><i></i><i></i></span>
+                <span class="url">en.wikipedia.org/wiki/Attention_Is_All_You_Need</span>
+              </div>
+              <div class="bbody">
+                <img class="pg" src="assets/page-wiki.png" alt="" />
+                <div class="keycap" id="demoKeycap" aria-hidden="true">
+                  <span><svg class="cmdi" viewBox="0 -100 1000 1000" aria-hidden="true"><g transform="translate(0,824) scale(1,-1)"><path d="M636 670C636 591 636 555 636 555C530 555 470 555 364 555C364 555 364 591 364 670C364 755 295 824 209 824C124 824 55 755 55 670C55 584 124 515 209 515C288 515 324 515 324 515C324 409 324 351 324 245C324 245 288 245 209 245C124 245 55 176 55 90C55 5 124 -64 209 -64C295 -64 364 5 364 90C364 169 364 205 364 205C470 205 530 205 636 205C636 205 636 169 636 90C636 5 705 -64 791 -64C876 -64 945 5 945 90C945 176 876 245 791 245C712 245 676 245 676 245C676 351 676 409 676 515C676 515 712 515 791 515C876 515 945 584 945 670C945 755 876 824 791 824C705 824 636 755 636 670ZM95 670C95 733 146 784 209 784C272 784 324 733 324 670C324 591 324 555 324 555C324 555 288 555 209 555C146 555 95 606 95 670ZM676 670C676 733 728 784 791 784C854 784 905 733 905 670C905 606 854 555 791 555C712 555 676 555 676 555C676 555 676 591 676 670ZM364 515H636C636 409 636 351 636 245C530 245 470 245 364 245C364 351 364 409 364 515ZM95 90C95 154 146 205 209 205C288 205 324 205 324 205C324 205 324 169 324 90C324 27 272 -24 209 -24C146 -24 95 27 95 90ZM791 205C854 205 905 154 905 90C905 27 854 -24 791 -24C728 -24 676 27 676 90C676 169 676 205 676 205C676 205 712 205 791 205Z" fill="currentColor"/></g></svg></span>
+                  <span>E</span>
+                </div>
+                <div class="panel" id="demoPanel">
+                  <img class="panel-img panel-ov" src="assets/panel-overview-zh.png" alt="" />
+                  <img class="panel-img panel-chat" src="assets/panel-chat-zh.png" alt="" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="copy demo-copy-stack">
+            <p class="kicker"><span class="n">02</span><span class="t">它怎么工作</span></p>
+            <div class="demo-copy is-active" data-beat="0" id="demoCopy0">
+              <h2>按一下，<br />面板从右侧滑入。</h2>
+            </div>
+            <div class="demo-copy" data-beat="1" id="demoCopy1">
+              <h2>一份概览，<br />一眼扫完。</h2>
+              <p class="sub">核心短语被标蓝，分节要点连成一棵树。</p>
+            </div>
+            <div class="demo-copy" data-beat="2" id="demoCopy2">
+              <h2>一份概览，<br />接着还能问。</h2>
+              <p class="sub">同一侧栏里继续对话，PDF 也能用。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 还能做什么 -->
+    <section class="section features-section" id="features" data-section="features">
+      <div class="featwrap">
+        <p class="kicker"><span class="n">03</span><span class="t">还能做什么</span></p>
+        <h2>还能做什么</h2>
+        <div class="fgrid">
+          <div class="fcard">
+            <div class="shot"><img src="assets/feat-overview.png" alt="" /></div>
+            <h3><span class="fnum">01</span>点术语追问</h3>
+            <p>点概览里的术语，对话里会预填提问。</p>
+          </div>
+          <div class="fcard">
+            <div class="shot"><img src="assets/feat-side.png" alt="" /></div>
+            <h3><span class="fnum">02</span>支线 /side</h3>
+            <p>把当前对话分叉成独立支线，随时切换。</p>
+          </div>
+          <div class="fcard">
+            <div class="shot"><img src="assets/feat-skills.png" alt="" /></div>
+            <h3><span class="fnum">03</span>自定义 Skills</h3>
+            <p>常用提示词做成一键按钮。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 BYOK -->
+    <section class="section spread-section" id="byok" data-section="byok">
+      <div class="spread">
+        <div class="visual">
+          <div class="browser">
+            <div class="chrome">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="url">en.wikipedia.org/wiki/Attention_Is_All_You_Need</span>
+            </div>
+            <div class="bbody">
+              <img class="pg" src="assets/page-wiki.png" alt="" />
+              <div class="panel is-on">
+                <img src="assets/panel-overview-zh.png" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="copy byok-copy">
+          <p class="kicker"><span class="n">04</span><span class="t">你的模型，你的数据</span></p>
+          <div class="set" aria-hidden="true">
+            <h2 class="set-title">连上你的模型</h2>
+            <p class="set-sub">兼容 OpenAI、OpenRouter、DeepSeek、Ollama。</p>
+            <div class="set-label">服务商</div>
+            <div class="chips">
+              <span class="chip on">OpenAI</span>
+              <span class="chip">OpenRouter</span>
+              <span class="chip">DeepSeek</span>
+              <span class="chip">Ollama</span>
+              <span class="chip">自定义</span>
+            </div>
+            <div class="set-label">API Key</div>
+            <div class="field muted">••••••••••••</div>
+            <div class="ok">✓ 连接成功 · 30 ms</div>
+            <p class="note">API Key 只保存在本地浏览器，请求不会经过我们的服务器。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 CTA + 页脚 -->
+    <section class="section spread-section cta-section" id="cta" data-section="cta">
+      <div class="spread">
+        <div class="visual">
+          <div class="browser">
+            <div class="chrome">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="url">en.wikipedia.org/wiki/Attention_Is_All_You_Need</span>
+            </div>
+            <div class="bbody">
+              <img class="pg" src="assets/page-wiki.png" alt="" />
+              <div class="panel is-on">
+                <img src="assets/panel-overview-zh.png" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="copy">
+          <p class="kicker"><span class="n">05</span><span class="t">开始使用</span></p>
+          <h2>打开任意网页，<br />按 <svg class="cmdi" viewBox="0 -100 1000 1000" aria-hidden="true"><g transform="translate(0,824) scale(1,-1)"><path d="M636 670C636 591 636 555 636 555C530 555 470 555 364 555C364 555 364 591 364 670C364 755 295 824 209 824C124 824 55 755 55 670C55 584 124 515 209 515C288 515 324 515 324 515C324 409 324 351 324 245C324 245 288 245 209 245C124 245 55 176 55 90C55 5 124 -64 209 -64C295 -64 364 5 364 90C364 169 364 205 364 205C470 205 530 205 636 205C636 205 636 169 636 90C636 5 705 -64 791 -64C876 -64 945 5 945 90C945 176 876 245 791 245C712 245 676 245 676 245C676 351 676 409 676 515C676 515 712 515 791 515C876 515 945 584 945 670C945 755 876 824 791 824C705 824 636 755 636 670ZM95 670C95 733 146 784 209 784C272 784 324 733 324 670C324 591 324 555 324 555C324 555 288 555 209 555C146 555 95 606 95 670ZM676 670C676 733 728 784 791 784C854 784 905 733 905 670C905 606 854 555 791 555C712 555 676 555 676 555C676 555 676 591 676 670ZM364 515H636C636 409 636 351 636 245C530 245 470 245 364 245C364 351 364 409 364 515ZM95 90C95 154 146 205 209 205C288 205 324 205 324 205C324 205 324 169 324 90C324 27 272 -24 209 -24C146 -24 95 27 95 90ZM791 205C854 205 905 154 905 90C905 27 854 -24 791 -24C728 -24 676 27 676 90C676 169 676 205 676 205C676 205 712 205 791 205Z" fill="currentColor"/></g></svg>E</h2>
+          <div class="bigkeys">
+            <kbd><svg class="cmdi" viewBox="0 -100 1000 1000" aria-hidden="true"><g transform="translate(0,824) scale(1,-1)"><path d="M636 670C636 591 636 555 636 555C530 555 470 555 364 555C364 555 364 591 364 670C364 755 295 824 209 824C124 824 55 755 55 670C55 584 124 515 209 515C288 515 324 515 324 515C324 409 324 351 324 245C324 245 288 245 209 245C124 245 55 176 55 90C55 5 124 -64 209 -64C295 -64 364 5 364 90C364 169 364 205 364 205C470 205 530 205 636 205C636 205 636 169 636 90C636 5 705 -64 791 -64C876 -64 945 5 945 90C945 176 876 245 791 245C712 245 676 245 676 245C676 351 676 409 676 515C676 515 712 515 791 515C876 515 945 584 945 670C945 755 876 824 791 824C705 824 636 755 636 670ZM95 670C95 733 146 784 209 784C272 784 324 733 324 670C324 591 324 555 324 555C324 555 288 555 209 555C146 555 95 606 95 670ZM676 670C676 733 728 784 791 784C854 784 905 733 905 670C905 606 854 555 791 555C712 555 676 555 676 555C676 555 676 591 676 670ZM364 515H636C636 409 636 351 636 245C530 245 470 245 364 245C364 351 364 409 364 515ZM95 90C95 154 146 205 209 205C288 205 324 205 324 205C324 205 324 169 324 90C324 27 272 -24 209 -24C146 -24 95 27 95 90ZM791 205C854 205 905 154 905 90C905 27 854 -24 791 -24C728 -24 676 27 676 90C676 169 676 205 676 205C676 205 712 205 791 205Z" fill="currentColor"/></g></svg></kbd>
+            <kbd>E</kbd>
+          </div>
+          <div class="actions">
+            <a class="btn-pill lg" href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener">添加到 Chrome</a>
+          </div>
+        </div>
+      </div>
+      <footer class="foot">
+        <a href="https://github.com/Yaphet2015/Representer" target="_blank" rel="noopener">GitHub</a>
+        <span>·</span>
+        <a href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener">Chrome 应用商店</a>
+        <span>·</span>
+        <span>MIT</span>
+      </footer>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
