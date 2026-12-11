@@ -629,21 +629,29 @@ h2 .cmdi {
   .topbar .btn-pill { flex: none; padding: 0 14px; white-space: nowrap; }
 }
 
-/* English copy is longer: keep buttons and links on one line, and let provider chips wrap instead of spilling out of the card */
-html[data-lang="en"] .btn-pill,
-html[data-lang="en"] .link-blue { white-space: nowrap; }
-/* the English labels are wider than the Chinese ones, so below the desktop layout the chips wrap */
-@media (max-width: 1399px) {
-  html[data-lang="en"] .chips { flex-wrap: wrap; }
+/* Buttons and links keep their label on one line; when the row is too narrow the actions wrap onto a second line */
+.btn-pill,
+.link-blue { white-space: nowrap; }
+.actions { flex-wrap: wrap; row-gap: 14px; }
+/* Provider chips wrap onto another line instead of spilling out of the card */
+/* At the 1440 desktop layout the chips fit on one line; below that they wrap instead of spilling out of the card */
+@media (max-width: 1427px) {
+  .chips { flex-wrap: wrap; row-gap: 8px; }
 }
-html[data-lang="en"] .actions { flex-wrap: wrap; row-gap: 14px; }
 
-/* English, narrow screens: the call-to-action button reaches the footer, so put the footer in normal flow below it */
+/* Narrow screens: the call-to-action button reaches the footer, so put the footer in normal flow below it */
 @media (max-width: 899px) {
-  html[data-lang="en"] .cta-section { flex-direction: column; padding-bottom: 32px; }
-  html[data-lang="en"] .foot {
+  .cta-section { flex-direction: column; padding-bottom: 32px; }
+  .foot {
     position: static;
     align-self: flex-start;
     margin: 40px 0 0;
   }
+}
+
+/* Very narrow phones: brand + language switch + GitHub + button cannot fit on one line, so drop the header GitHub link (it stays in the footer) */
+@media (max-width: 379px) {
+  .topbar { padding: 0 12px; gap: 10px; }
+  .topbar-right { gap: 12px; }
+  .topbar-right .link-quiet { display: none; }
 }
