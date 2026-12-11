@@ -655,3 +655,19 @@ h2 .cmdi {
   .topbar-right { gap: 12px; }
   .topbar-right .link-quiet { display: none; }
 }
+
+/* —— Chinese line breaks ——
+   Keep each intended line of the Chinese hero headline intact, and keep "概览。" together in the hero subtitle.
+   Where the text column is too narrow for a headline line, the headline shrinks just enough to fit (container units),
+   so it never drops below the size of the current breakpoint unless it has to. */
+.nw { white-space: nowrap; }
+html[lang="zh-CN"] #hero .copy { container-type: inline-size; }
+html[lang="zh-CN"] #hero h1 .hl { white-space: nowrap; }
+html[lang="zh-CN"] #hero h1 { font-size: min(60px, 16.67cqi); }
+@media (max-width: 1199px) { html[lang="zh-CN"] #hero h1 { font-size: min(48px, 16.67cqi); } }
+@media (max-width: 899px) { html[lang="zh-CN"] #hero h1 { font-size: min(40px, 16.67cqi); } }
+/* Narrow phones: the card's 28px side padding leaves too little room for "连上你的模型" at 36px.
+   Trim that padding on the narrowest phones so the title stays on one line at full size. */
+@media (max-width: 350px) {
+  html[lang="zh-CN"] .set { padding-left: 12px; padding-right: 12px; }
+}
