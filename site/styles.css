@@ -671,3 +671,22 @@ html[lang="zh-CN"] #hero h1 { font-size: min(60px, 16.67cqi); }
 @media (max-width: 350px) {
   html[lang="zh-CN"] .set { padding-left: 12px; padding-right: 12px; }
 }
+/* Chinese demo and call-to-action headings: keep each intended line (split by <br>) intact, and shrink the heading
+   only when the text column is narrower than its longest intended line. Each heading uses its own longest line,
+   so headings whose lines already fit keep their size. */
+html[lang="zh-CN"] .demo-copy,
+html[lang="zh-CN"] #cta .copy { container-type: inline-size; }
+html[lang="zh-CN"] .demo-copy h2 .hl,
+html[lang="zh-CN"] #cta h2 .hl { white-space: nowrap; }
+/* "面板从右侧滑入。" is 7.92em wide */
+html[lang="zh-CN"] #demoCopy0 h2 { font-size: min(46px, 12.5cqi); }
+@media (max-width: 1199px) { html[lang="zh-CN"] #demoCopy0 h2 { font-size: min(38px, 12.5cqi); } }
+@media (max-width: 899px) { html[lang="zh-CN"] #demoCopy0 h2 { font-size: min(32px, 12.5cqi); } }
+/* "接着还能问。" is 5.94em wide */
+html[lang="zh-CN"] #demoCopy2 h2 { font-size: min(46px, 16.67cqi); }
+@media (max-width: 1199px) { html[lang="zh-CN"] #demoCopy2 h2 { font-size: min(38px, 16.67cqi); } }
+@media (max-width: 899px) { html[lang="zh-CN"] #demoCopy2 h2 { font-size: min(32px, 16.67cqi); } }
+/* "打开任意网页，" is 6.93em wide */
+html[lang="zh-CN"] #cta h2 { font-size: min(46px, 14.28cqi); }
+@media (max-width: 1199px) { html[lang="zh-CN"] #cta h2 { font-size: min(38px, 14.28cqi); } }
+@media (max-width: 899px) { html[lang="zh-CN"] #cta h2 { font-size: min(32px, 14.28cqi); } }
