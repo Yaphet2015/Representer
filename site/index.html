@@ -25,8 +25,13 @@
       <span>Representer</span>
     </a>
     <div class="topbar-right">
+      <div class="lang-switch" role="group" aria-label="切换语言" data-i18n-aria-label="langSwitch">
+        <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="true" aria-label="中文">中</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+      </div>
       <a class="link-quiet" href="https://github.com/Yaphet2015/Representer" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn-pill" href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener">添加到 Chrome</a>
+      <a class="btn-pill" href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener" data-i18n="addToChrome">添加到 Chrome</a>
     </div>
   </header>
 
@@ -43,18 +48,18 @@
             <div class="bbody">
               <img class="pg" src="assets/page-wiki.png" alt="" />
               <div class="panel is-on">
-                <img src="assets/panel-overview-zh.png" alt="" />
+                <img src="assets/panel-overview-zh.png" alt="" data-panel-img="overview" />
               </div>
             </div>
           </div>
         </div>
         <div class="copy">
-          <p class="kicker"><span class="n">01</span><span class="t">为什么需要</span></p>
-          <h1>长文读不完，<br />重点抓不住。</h1>
-          <p class="sub">按一下 <kbd><svg class="cmdi" viewBox="0 -100 1000 1000" aria-hidden="true"><g transform="translate(0,824) scale(1,-1)"><path d="M636 670C636 591 636 555 636 555C530 555 470 555 364 555C364 555 364 591 364 670C364 755 295 824 209 824C124 824 55 755 55 670C55 584 124 515 209 515C288 515 324 515 324 515C324 409 324 351 324 245C324 245 288 245 209 245C124 245 55 176 55 90C55 5 124 -64 209 -64C295 -64 364 5 364 90C364 169 364 205 364 205C470 205 530 205 636 205C636 205 636 169 636 90C636 5 705 -64 791 -64C876 -64 945 5 945 90C945 176 876 245 791 245C712 245 676 245 676 245C676 351 676 409 676 515C676 515 712 515 791 515C876 515 945 584 945 670C945 755 876 824 791 824C705 824 636 755 636 670ZM95 670C95 733 146 784 209 784C272 784 324 733 324 670C324 591 324 555 324 555C324 555 288 555 209 555C146 555 95 606 95 670ZM676 670C676 733 728 784 791 784C854 784 905 733 905 670C905 606 854 555 791 555C712 555 676 555 676 555C676 555 676 591 676 670ZM364 515H636C636 409 636 351 636 245C530 245 470 245 364 245C364 351 364 409 364 515ZM95 90C95 154 146 205 209 205C288 205 324 205 324 205C324 205 324 169 324 90C324 27 272 -24 209 -24C146 -24 95 27 95 90ZM791 205C854 205 905 154 905 90C905 27 854 -24 791 -24C728 -24 676 27 676 90C676 169 676 205 676 205C676 205 712 205 791 205Z" fill="currentColor"/></g></svg></kbd> <kbd>E</kbd>，右侧给你一份概览。</p>
+          <p class="kicker"><span class="n">01</span><span class="t" data-i18n="heroKicker">为什么需要</span></p>
+          <h1 data-i18n-html="heroTitle"><span class="hl">长文读不完，</span><br /><span class="hl">重点抓不住。</span></h1>
+          <p class="sub"><span data-i18n="heroSubPre">按一下</span> <kbd><svg class="cmdi" viewBox="0 -100 1000 1000" aria-hidden="true"><g transform="translate(0,824) scale(1,-1)"><path d="M636 670C636 591 636 555 636 555C530 555 470 555 364 555C364 555 364 591 364 670C364 755 295 824 209 824C124 824 55 755 55 670C55 584 124 515 209 515C288 515 324 515 324 515C324 409 324 351 324 245C324 245 288 245 209 245C124 245 55 176 55 90C55 5 124 -64 209 -64C295 -64 364 5 364 90C364 169 364 205 364 205C470 205 530 205 636 205C636 205 636 169 636 90C636 5 705 -64 791 -64C876 -64 945 5 945 90C945 176 876 245 791 245C712 245 676 245 676 245C676 351 676 409 676 515C676 515 712 515 791 515C876 515 945 584 945 670C945 755 876 824 791 824C705 824 636 755 636 670ZM95 670C95 733 146 784 209 784C272 784 324 733 324 670C324 591 324 555 324 555C324 555 288 555 209 555C146 555 95 606 95 670ZM676 670C676 733 728 784 791 784C854 784 905 733 905 670C905 606 854 555 791 555C712 555 676 555 676 555C676 555 676 591 676 670ZM364 515H636C636 409 636 351 636 245C530 245 470 245 364 245C364 351 364 409 364 515ZM95 90C95 154 146 205 209 205C288 205 324 205 324 205C324 205 324 169 324 90C324 27 272 -24 209 -24C146 -24 95 27 95 90ZM791 205C854 205 905 154 905 90C905 27 854 -24 791 -24C728 -24 676 27 676 90C676 169 676 205 676 205C676 205 712 205 791 205Z" fill="currentColor"/></g></svg></kbd> <kbd>E</kbd><span data-i18n-html="heroSubPost">，右侧给你一份<span class="nw">概览。</span></span></p>
           <div class="actions">
-            <a class="btn-pill lg" href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener">添加到 Chrome</a>
-            <a class="link-blue" href="https://github.com/Yaphet2015/Representer" target="_blank" rel="noopener">在 GitHub 查看源码 ↗</a>
+            <a class="btn-pill lg" href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener" data-i18n="addToChrome">添加到 Chrome</a>
+            <a class="link-blue" href="https://github.com/Yaphet2015/Representer" target="_blank" rel="noopener" data-i18n="viewSource">在 GitHub 查看源码 ↗</a>
           </div>
         </div>
       </div>
@@ -77,24 +82,24 @@
                   <span>E</span>
                 </div>
                 <div class="panel" id="demoPanel">
-                  <img class="panel-img panel-ov" src="assets/panel-overview-zh.png" alt="" />
-                  <img class="panel-img panel-chat" src="assets/panel-chat-zh.png" alt="" />
+                  <img class="panel-img panel-ov" src="assets/panel-overview-zh.png" alt="" data-panel-img="overview" />
+                  <img class="panel-img panel-chat" src="assets/panel-chat-zh.png" alt="" data-panel-img="chat" />
                 </div>
               </div>
             </div>
           </div>
           <div class="copy demo-copy-stack">
-            <p class="kicker"><span class="n">02</span><span class="t">它怎么工作</span></p>
+            <p class="kicker"><span class="n">02</span><span class="t" data-i18n="demoKicker">它怎么工作</span></p>
             <div class="demo-copy is-active" data-beat="0" id="demoCopy0">
-              <h2>按一下，<br />面板从右侧滑入。</h2>
+              <h2 data-i18n-html="demo0Title"><span class="hl">按一下，</span><br /><span class="hl">面板从右侧滑入。</span></h2>
             </div>
             <div class="demo-copy" data-beat="1" id="demoCopy1">
-              <h2>一份概览，<br />一眼扫完。</h2>
-              <p class="sub">核心短语被标蓝，分节要点连成一棵树。</p>
+              <h2 data-i18n-html="demo1Title"><span class="hl">一份概览，</span><br /><span class="hl">一眼扫完。</span></h2>
+              <p class="sub" data-i18n-html="demo1Sub">核心短语被标蓝，分节要点连成<span class="nw">一棵树。</span></p>
             </div>
             <div class="demo-copy" data-beat="2" id="demoCopy2">
-              <h2>一份概览，<br />接着还能问。</h2>
-              <p class="sub">同一侧栏里继续对话，PDF 也能用。</p>
+              <h2 data-i18n-html="demo2Title"><span class="hl">一份概览，</span><br /><span class="hl">接着还能问。</span></h2>
+              <p class="sub" data-i18n-html="demo2Sub">同一侧栏里继续对话，PDF 也<span class="nw">能用。</span></p>
             </div>
           </div>
         </div>
@@ -104,23 +109,23 @@
     <!-- 03 还能做什么 -->
     <section class="section features-section" id="features" data-section="features">
       <div class="featwrap">
-        <p class="kicker"><span class="n">03</span><span class="t">还能做什么</span></p>
-        <h2>还能做什么</h2>
+        <p class="kicker"><span class="n">03</span><span class="t" data-i18n="featuresKicker">还能做什么</span></p>
+        <h2 data-i18n="featuresTitle">还能做什么</h2>
         <div class="fgrid">
           <div class="fcard">
-            <div class="shot"><img src="assets/feat-overview.png" alt="" /></div>
-            <h3><span class="fnum">01</span>点术语追问</h3>
-            <p>点概览里的术语，对话里会预填提问。</p>
+            <div class="shot"><img src="assets/feat-overview.png" alt="" data-panel-img="featOverview" /></div>
+            <h3><span class="fnum">01</span><span data-i18n="feat1Title">点术语追问</span></h3>
+            <p data-i18n-html="feat1Desc">点概览里的术语，对话里会预填<span class="nw">提问。</span></p>
           </div>
           <div class="fcard">
-            <div class="shot"><img src="assets/feat-side.png" alt="" /></div>
-            <h3><span class="fnum">02</span>支线 /side</h3>
-            <p>把当前对话分叉成独立支线，随时切换。</p>
+            <div class="shot"><img src="assets/feat-side.png" alt="" data-panel-img="featSide" /></div>
+            <h3><span class="fnum">02</span><span data-i18n="feat2Title">支线 /side</span></h3>
+            <p data-i18n-html="feat2Desc">把当前对话分叉成独立支线，随时<span class="nw">切换。</span></p>
           </div>
           <div class="fcard">
-            <div class="shot"><img src="assets/feat-skills.png" alt="" /></div>
-            <h3><span class="fnum">03</span>自定义 Skills</h3>
-            <p>常用提示词做成一键按钮。</p>
+            <div class="shot"><img src="assets/feat-skills.png" alt="" data-panel-img="featSkills" /></div>
+            <h3><span class="fnum">03</span><span data-i18n="feat3Title">自定义 Skills</span></h3>
+            <p data-i18n="feat3Desc">常用提示词做成一键按钮。</p>
           </div>
         </div>
       </div>
@@ -138,28 +143,28 @@
             <div class="bbody">
               <img class="pg" src="assets/page-wiki.png" alt="" />
               <div class="panel is-on">
-                <img src="assets/panel-overview-zh.png" alt="" />
+                <img src="assets/panel-overview-zh.png" alt="" data-panel-img="overview" />
               </div>
             </div>
           </div>
         </div>
         <div class="copy byok-copy">
-          <p class="kicker"><span class="n">04</span><span class="t">你的模型，你的数据</span></p>
+          <p class="kicker"><span class="n">04</span><span class="t" data-i18n="byokKicker">你的模型，你的数据</span></p>
           <div class="set" aria-hidden="true">
-            <h2 class="set-title">连上你的模型</h2>
-            <p class="set-sub">兼容 OpenAI、OpenRouter、DeepSeek、Ollama。</p>
-            <div class="set-label">服务商</div>
+            <h2 class="set-title" data-i18n="byokTitle">连上你的模型</h2>
+            <p class="set-sub" data-i18n="byokSub">兼容 OpenAI、OpenRouter、DeepSeek、Ollama。</p>
+            <div class="set-label" data-i18n="provider">服务商</div>
             <div class="chips">
               <span class="chip on">OpenAI</span>
               <span class="chip">OpenRouter</span>
               <span class="chip">DeepSeek</span>
               <span class="chip">Ollama</span>
-              <span class="chip">自定义</span>
+              <span class="chip" data-i18n="custom">自定义</span>
             </div>
             <div class="set-label">API Key</div>
             <div class="field muted">••••••••••••</div>
-            <div class="ok">✓ 连接成功 · 30 ms</div>
-            <p class="note">API Key 只保存在本地浏览器，请求不会经过我们的服务器。</p>
+            <div class="ok" data-i18n="connected">✓ 连接成功 · 30 ms</div>
+            <p class="note" data-i18n-html="byokNote">API Key 只保存在本地<span class="nw">浏览器</span>，请求不会经过我们的<span class="nw">服务器</span>。</p>
           </div>
         </div>
       </div>
@@ -177,33 +182,34 @@
             <div class="bbody">
               <img class="pg" src="assets/page-wiki.png" alt="" />
               <div class="panel is-on">
-                <img src="assets/panel-overview-zh.png" alt="" />
+                <img src="assets/panel-overview-zh.png" alt="" data-panel-img="overview" />
               </div>
             </div>
           </div>
         </div>
         <div class="copy">
-          <p class="kicker"><span class="n">05</span><span class="t">开始使用</span></p>
-          <h2>打开任意网页，<br />按 <svg class="cmdi" viewBox="0 -100 1000 1000" aria-hidden="true"><g transform="translate(0,824) scale(1,-1)"><path d="M636 670C636 591 636 555 636 555C530 555 470 555 364 555C364 555 364 591 364 670C364 755 295 824 209 824C124 824 55 755 55 670C55 584 124 515 209 515C288 515 324 515 324 515C324 409 324 351 324 245C324 245 288 245 209 245C124 245 55 176 55 90C55 5 124 -64 209 -64C295 -64 364 5 364 90C364 169 364 205 364 205C470 205 530 205 636 205C636 205 636 169 636 90C636 5 705 -64 791 -64C876 -64 945 5 945 90C945 176 876 245 791 245C712 245 676 245 676 245C676 351 676 409 676 515C676 515 712 515 791 515C876 515 945 584 945 670C945 755 876 824 791 824C705 824 636 755 636 670ZM95 670C95 733 146 784 209 784C272 784 324 733 324 670C324 591 324 555 324 555C324 555 288 555 209 555C146 555 95 606 95 670ZM676 670C676 733 728 784 791 784C854 784 905 733 905 670C905 606 854 555 791 555C712 555 676 555 676 555C676 555 676 591 676 670ZM364 515H636C636 409 636 351 636 245C530 245 470 245 364 245C364 351 364 409 364 515ZM95 90C95 154 146 205 209 205C288 205 324 205 324 205C324 205 324 169 324 90C324 27 272 -24 209 -24C146 -24 95 27 95 90ZM791 205C854 205 905 154 905 90C905 27 854 -24 791 -24C728 -24 676 27 676 90C676 169 676 205 676 205C676 205 712 205 791 205Z" fill="currentColor"/></g></svg>E</h2>
+          <p class="kicker"><span class="n">05</span><span class="t" data-i18n="ctaKicker">开始使用</span></p>
+          <h2><span class="hl"><span data-i18n="ctaTitle">打开任意网页，</span></span><br /><span class="hl"><span data-i18n="ctaPress">按</span> <svg class="cmdi" viewBox="0 -100 1000 1000" aria-hidden="true"><g transform="translate(0,824) scale(1,-1)"><path d="M636 670C636 591 636 555 636 555C530 555 470 555 364 555C364 555 364 591 364 670C364 755 295 824 209 824C124 824 55 755 55 670C55 584 124 515 209 515C288 515 324 515 324 515C324 409 324 351 324 245C324 245 288 245 209 245C124 245 55 176 55 90C55 5 124 -64 209 -64C295 -64 364 5 364 90C364 169 364 205 364 205C470 205 530 205 636 205C636 205 636 169 636 90C636 5 705 -64 791 -64C876 -64 945 5 945 90C945 176 876 245 791 245C712 245 676 245 676 245C676 351 676 409 676 515C676 515 712 515 791 515C876 515 945 584 945 670C945 755 876 824 791 824C705 824 636 755 636 670ZM95 670C95 733 146 784 209 784C272 784 324 733 324 670C324 591 324 555 324 555C324 555 288 555 209 555C146 555 95 606 95 670ZM676 670C676 733 728 784 791 784C854 784 905 733 905 670C905 606 854 555 791 555C712 555 676 555 676 555C676 555 676 591 676 670ZM364 515H636C636 409 636 351 636 245C530 245 470 245 364 245C364 351 364 409 364 515ZM95 90C95 154 146 205 209 205C288 205 324 205 324 205C324 205 324 169 324 90C324 27 272 -24 209 -24C146 -24 95 27 95 90ZM791 205C854 205 905 154 905 90C905 27 854 -24 791 -24C728 -24 676 27 676 90C676 169 676 205 676 205C676 205 712 205 791 205Z" fill="currentColor"/></g></svg>E</span></h2>
           <div class="bigkeys">
             <kbd><svg class="cmdi" viewBox="0 -100 1000 1000" aria-hidden="true"><g transform="translate(0,824) scale(1,-1)"><path d="M636 670C636 591 636 555 636 555C530 555 470 555 364 555C364 555 364 591 364 670C364 755 295 824 209 824C124 824 55 755 55 670C55 584 124 515 209 515C288 515 324 515 324 515C324 409 324 351 324 245C324 245 288 245 209 245C124 245 55 176 55 90C55 5 124 -64 209 -64C295 -64 364 5 364 90C364 169 364 205 364 205C470 205 530 205 636 205C636 205 636 169 636 90C636 5 705 -64 791 -64C876 -64 945 5 945 90C945 176 876 245 791 245C712 245 676 245 676 245C676 351 676 409 676 515C676 515 712 515 791 515C876 515 945 584 945 670C945 755 876 824 791 824C705 824 636 755 636 670ZM95 670C95 733 146 784 209 784C272 784 324 733 324 670C324 591 324 555 324 555C324 555 288 555 209 555C146 555 95 606 95 670ZM676 670C676 733 728 784 791 784C854 784 905 733 905 670C905 606 854 555 791 555C712 555 676 555 676 555C676 555 676 591 676 670ZM364 515H636C636 409 636 351 636 245C530 245 470 245 364 245C364 351 364 409 364 515ZM95 90C95 154 146 205 209 205C288 205 324 205 324 205C324 205 324 169 324 90C324 27 272 -24 209 -24C146 -24 95 27 95 90ZM791 205C854 205 905 154 905 90C905 27 854 -24 791 -24C728 -24 676 27 676 90C676 169 676 205 676 205C676 205 712 205 791 205Z" fill="currentColor"/></g></svg></kbd>
             <kbd>E</kbd>
           </div>
           <div class="actions">
-            <a class="btn-pill lg" href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener">添加到 Chrome</a>
+            <a class="btn-pill lg" href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener" data-i18n="addToChrome">添加到 Chrome</a>
           </div>
         </div>
       </div>
       <footer class="foot">
         <a href="https://github.com/Yaphet2015/Representer" target="_blank" rel="noopener">GitHub</a>
         <span>·</span>
-        <a href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener">Chrome 应用商店</a>
+        <a href="https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch" target="_blank" rel="noopener" data-i18n="chromeWebStore">Chrome 应用商店</a>
         <span>·</span>
         <span>MIT</span>
       </footer>
     </section>
   </main>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

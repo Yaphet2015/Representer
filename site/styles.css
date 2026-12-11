@@ -84,6 +84,41 @@ img { display: block; max-width: 100%; }
   color: var(--ink-2);
 }
 .link-quiet { color: var(--ink-2); }
+/* language switch: quiet "中 / EN", active language in ink */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 2px;
+  font-size: 13.5px;
+  line-height: 1;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.lang-switch button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink-2);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 150ms ease;
+}
+.lang-switch button:hover { color: var(--ink); }
+.lang-switch button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 500;
+  cursor: default;
+}
+.lang-switch button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.lang-switch .sep { color: var(--ink-3); }
 .btn-pill {
   display: inline-flex;
   align-items: center;
@@ -583,3 +618,75 @@ h2 .cmdi {
   h2 { font-size: 32px; }
   .chips { flex-wrap: wrap; }
 }
+
+/* narrow header: keep brand, language switch, GitHub and the button on one line */
+@media (max-width: 560px) {
+  .topbar { padding: 0 16px; gap: 12px; }
+  .topbar-right { gap: 14px; margin-left: auto; }
+  .brand { flex: none; }
+  .brand span, .topbar-right > a { white-space: nowrap; }
+  .lang-switch { flex: none; margin-right: 0; }
+  .topbar .btn-pill { flex: none; padding: 0 14px; white-space: nowrap; }
+}
+
+/* Buttons and links keep their label on one line; when the row is too narrow the actions wrap onto a second line */
+.btn-pill,
+.link-blue { white-space: nowrap; }
+.actions { flex-wrap: wrap; row-gap: 14px; }
+/* Provider chips wrap onto another line instead of spilling out of the card */
+/* At the 1440 desktop layout the chips fit on one line; below that they wrap instead of spilling out of the card */
+@media (max-width: 1427px) {
+  .chips { flex-wrap: wrap; row-gap: 8px; }
+}
+
+/* Narrow screens: the call-to-action button reaches the footer, so put the footer in normal flow below it */
+@media (max-width: 899px) {
+  .cta-section { flex-direction: column; padding-bottom: 32px; }
+  .foot {
+    position: static;
+    align-self: flex-start;
+    margin: 40px 0 0;
+  }
+}
+
+/* Very narrow phones: brand + language switch + GitHub + button cannot fit on one line, so drop the header GitHub link (it stays in the footer) */
+@media (max-width: 379px) {
+  .topbar { padding: 0 12px; gap: 10px; }
+  .topbar-right { gap: 12px; }
+  .topbar-right .link-quiet { display: none; }
+}
+
+/* —— Chinese line breaks ——
+   Keep each intended line of the Chinese hero headline intact, and keep "概览。" together in the hero subtitle.
+   Where the text column is too narrow for a headline line, the headline shrinks just enough to fit (container units),
+   so it never drops below the size of the current breakpoint unless it has to. */
+.nw { white-space: nowrap; }
+html[lang="zh-CN"] #hero .copy { container-type: inline-size; }
+html[lang="zh-CN"] #hero h1 .hl { white-space: nowrap; }
+html[lang="zh-CN"] #hero h1 { font-size: min(60px, 16.67cqi); }
+@media (max-width: 1199px) { html[lang="zh-CN"] #hero h1 { font-size: min(48px, 16.67cqi); } }
+@media (max-width: 899px) { html[lang="zh-CN"] #hero h1 { font-size: min(40px, 16.67cqi); } }
+/* Narrow phones: the card's 28px side padding leaves too little room for "连上你的模型" at 36px.
+   Trim that padding on the narrowest phones so the title stays on one line at full size. */
+@media (max-width: 350px) {
+  html[lang="zh-CN"] .set { padding-left: 12px; padding-right: 12px; }
+}
+/* Chinese demo and call-to-action headings: keep each intended line (split by <br>) intact, and shrink the heading
+   only when the text column is narrower than its longest intended line. Each heading uses its own longest line,
+   so headings whose lines already fit keep their size. */
+html[lang="zh-CN"] .demo-copy,
+html[lang="zh-CN"] #cta .copy { container-type: inline-size; }
+html[lang="zh-CN"] .demo-copy h2 .hl,
+html[lang="zh-CN"] #cta h2 .hl { white-space: nowrap; }
+/* "面板从右侧滑入。" is 7.92em wide */
+html[lang="zh-CN"] #demoCopy0 h2 { font-size: min(46px, 12.5cqi); }
+@media (max-width: 1199px) { html[lang="zh-CN"] #demoCopy0 h2 { font-size: min(38px, 12.5cqi); } }
+@media (max-width: 899px) { html[lang="zh-CN"] #demoCopy0 h2 { font-size: min(32px, 12.5cqi); } }
+/* "接着还能问。" is 5.94em wide */
+html[lang="zh-CN"] #demoCopy2 h2 { font-size: min(46px, 16.67cqi); }
+@media (max-width: 1199px) { html[lang="zh-CN"] #demoCopy2 h2 { font-size: min(38px, 16.67cqi); } }
+@media (max-width: 899px) { html[lang="zh-CN"] #demoCopy2 h2 { font-size: min(32px, 16.67cqi); } }
+/* "打开任意网页，" is 6.93em wide */
+html[lang="zh-CN"] #cta h2 { font-size: min(46px, 14.28cqi); }
+@media (max-width: 1199px) { html[lang="zh-CN"] #cta h2 { font-size: min(38px, 14.28cqi); } }
+@media (max-width: 899px) { html[lang="zh-CN"] #cta h2 { font-size: min(32px, 14.28cqi); } }
