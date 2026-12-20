@@ -89,7 +89,14 @@
             </div>
           </div>
           <div class="copy demo-copy-stack">
-            <p class="kicker"><span class="n">02</span><span class="t" data-i18n="demoKicker">它怎么工作</span></p>
+            <p class="kicker"><span class="n">02</span><span class="t" data-i18n="demoKicker">它怎么工作</span>
+              <!-- Step indicator for the pinned three-beat demo (desktop only; hidden on narrow screens). -->
+              <span class="demo-steps" id="demoSteps" role="group" aria-label="演示步骤" data-i18n-aria-label="demoSteps">
+                <button type="button" data-step="0" aria-label="步骤 1：呼出面板" data-i18n-aria-label="demoStep0" aria-current="step" aria-pressed="true"><i></i></button>
+                <button type="button" data-step="1" aria-label="步骤 2：查看概览" data-i18n-aria-label="demoStep1" aria-pressed="false"><i></i></button>
+                <button type="button" data-step="2" aria-label="步骤 3：继续追问" data-i18n-aria-label="demoStep2" aria-pressed="false"><i></i></button>
+              </span>
+            </p>
             <div class="demo-copy is-active" data-beat="0" id="demoCopy0">
               <h2 data-i18n-html="demo0Title"><span class="hl">按一下，</span><br /><span class="hl">面板从右侧滑入。</span></h2>
             </div>
