@@ -1,5 +1,7 @@
 # Representer 官网（静态站）
 
+线上地址：https://representer.yaphet.me
+
 纯静态页面，无需构建：把 `site/` 目录作为站点根目录发布即可（计划托管在 EdgeOne Pages）。
 所有资源都用相对路径，放在域名根路径或子目录下都能打开。
 

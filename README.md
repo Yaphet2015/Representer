@@ -9,6 +9,8 @@
 [![React + TypeScript](https://img.shields.io/badge/React-TypeScript-3178C6?logo=typescript&logoColor=white)](https://react.dev)
 [![WXT](https://img.shields.io/badge/built%20with-WXT-67D55E)](https://wxt.dev)
 
+**[Website](https://representer.yaphet.me)** · [Chrome Web Store](https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch)
+
 English · [简体中文](./README.zh-CN.md)
 
 <img src="docs/screenshots/overview.png" alt="Representer showing an AI summary and section outline next to a web page" width="820" />
@@ -39,6 +41,8 @@ English · [简体中文](./README.zh-CN.md)
 | <img src="docs/screenshots/skills.png" width="400" /> | <img src="docs/screenshots/byok.png" width="400" /> |
 
 ## Install
+
+**Website**: [representer.yaphet.me](https://representer.yaphet.me)
 
 **Chrome Web Store**: [install Representer](https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch).
 
