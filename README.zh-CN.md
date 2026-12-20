@@ -9,6 +9,8 @@
 [![React + TypeScript](https://img.shields.io/badge/React-TypeScript-3178C6?logo=typescript&logoColor=white)](https://react.dev)
 [![WXT](https://img.shields.io/badge/built%20with-WXT-67D55E)](https://wxt.dev)
 
+**[官网](https://representer.yaphet.me)** · [Chrome 应用商店](https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch)
+
 [English](./README.md) · 简体中文
 
 <img src="docs/screenshots/zh-CN/overview.png" alt="Representer 在网页右侧显示 AI 总结和分节要点" width="820" />
@@ -39,6 +41,8 @@
 | <img src="docs/screenshots/zh-CN/skills.png" width="300" /> | <img src="docs/screenshots/zh-CN/byok.png" width="300" /> |
 
 ## 安装
+
+**官网**：[representer.yaphet.me](https://representer.yaphet.me)
 
 **Chrome 应用商店**：[安装 Representer](https://chromewebstore.google.com/detail/gdjkleekcdighnbiaihpmoimgcjhecch)。
 
