@@ -690,3 +690,51 @@ html[lang="zh-CN"] #demoCopy2 h2 { font-size: min(46px, 16.67cqi); }
 html[lang="zh-CN"] #cta h2 { font-size: min(46px, 14.28cqi); }
 @media (max-width: 1199px) { html[lang="zh-CN"] #cta h2 { font-size: min(38px, 14.28cqi); } }
 @media (max-width: 899px) { html[lang="zh-CN"] #cta h2 { font-size: min(32px, 14.28cqi); } }
+
+/* —— demo step indicator: vertical three-dot rail on the right edge of the pinned demo ——
+   Matches the vertical scroll direction. It sits in the right gutter of .demo-sticky, outside .spread,
+   vertically centered. Each button is a 24px-wide hit area around a 6px dot; the active dot stretches
+   vertically into a 6px × 20px capsule. */
+.demo-steps {
+  position: absolute;
+  right: clamp(4px, 1vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+.demo-steps button {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+}
+.demo-steps button i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #d6d8de;
+  transition: height 260ms var(--ease-out), background-color 200ms ease;
+}
+.demo-steps button:hover i { background: #9aa0aa; }
+.demo-steps button[aria-current="step"] i { height: 20px; background: var(--ink); }
+.demo-steps button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -3px;
+}
+/* Narrow screens and reduced motion show the demo as a static block, so the steps do nothing there. */
+@media (max-width: 899px), (prefers-reduced-motion: reduce) {
+  .demo-steps { display: none; }
+}
