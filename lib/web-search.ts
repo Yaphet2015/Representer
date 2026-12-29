@@ -39,6 +39,14 @@ function isHttpUrl(raw: string): boolean {
   }
 }
 
+/** A search provider is usable only when its required API key or URL is configured. */
+export function isSearchConfigured(config?: Partial<SearchConfig> | null): boolean {
+  const cfg = resolveSearchConfig(config);
+  if (cfg.provider === 'tavily' || cfg.provider === 'brave') return Boolean(cfg.apiKey);
+  if (cfg.provider === 'searxng') return Boolean(cfg.baseUrl && isHttpUrl(cfg.baseUrl));
+  return false;
+}
+
 export async function runWebSearch(
   query: string,
   config: Partial<SearchConfig> | undefined,

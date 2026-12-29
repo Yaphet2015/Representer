@@ -123,7 +123,7 @@ export default defineBackground(() => {
     const ac = new AbortController();
     port.onDisconnect.addListener(() => ac.abort());
     const post = (e: ChatEvent) => { try { port.postMessage(e); } catch { /* */ } };
-    port.onMessage.addListener(async ({ url, text, sid, label, page, webSearch, attachedTabIds }: ChatRequest) => {
+    port.onMessage.addListener(async ({ url, text, sid, label, page, attachedTabIds }: ChatRequest) => {
       try {
         const { s, lang } = await ctx();
         const c = await chatContext(cache, url, page);
@@ -137,7 +137,7 @@ export default defineBackground(() => {
         }
         const history = ((await cache.getSessions(url)).sessions.find((x) => x.id === sid)?.messages ?? []).filter((m) => m.content);
         const out = await providerFor(s, lang).chat(
-          { ...c, visual: visualSession(url), webSearch: Boolean(webSearch), attachedTabs, sources: collector },
+          { ...c, visual: visualSession(url), attachedTabs, sources: collector },
           history,
           text,
           (delta) => post({ delta }),

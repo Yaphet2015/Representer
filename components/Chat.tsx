@@ -27,7 +27,6 @@ export function Chat({ url, pageTitle, disabled = false, hasSummary, getPage, sc
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [webSearch, setWebSearch] = useState(false);
   const [attachedTabs, setAttachedTabs] = useState<AttachedTab[]>([]);
   const [openTabs, setOpenTabs] = useState<AttachedTab[]>([]);
   const [openTabsLoading, setOpenTabsLoading] = useState(false);
@@ -49,12 +48,6 @@ export function Chat({ url, pageTitle, disabled = false, hasSummary, getPage, sc
   const messages: ChatMessage[] = (state && getSession(state, sid)?.messages) || [];
 
   useEffect(() => { rpc('getSessions', { url }).then((r) => r.ok && setState(r.state)); }, [url]);
-  const webSearchKey = KEYS.webSearchEnabled ?? 'webSearchEnabled';
-  useEffect(() => {
-    const sync = () => { void Promise.resolve(chromeKV?.get?.(webSearchKey)).then((v) => setWebSearch(v === true)); };
-    sync();
-    return onStorageChange([webSearchKey], sync);
-  }, [webSearchKey]);
   const loadSkills = useCallback(() => skillStore.ordered().then((l) => setSkills(l.map((s) => localizeSkill(s, lang)))), [skillStore, lang]);
   useEffect(() => {
     loadSkills();
@@ -67,12 +60,6 @@ export function Chat({ url, pageTitle, disabled = false, hasSummary, getPage, sc
   // Scroll the list itself to the very bottom: scrollIntoView on the end marker would stop short of the
   // bottom padding, leaving the last message under the floating skills row. Also re-run on session switch/fork.
   useEffect(() => { const el = end.current?.parentElement; if (el) el.scrollTop = el.scrollHeight; }, [sid, messages.length, messages[messages.length - 1]?.content]);
-
-  const toggleWebSearch = () => {
-    const next = !webSearch;
-    setWebSearch(next);
-    void chromeKV?.set?.(webSearchKey, next);
-  };
 
   const requestOpenTabs = useCallback(() => {
     setOpenTabsLoading(true);
@@ -128,7 +115,6 @@ export function Chat({ url, pageTitle, disabled = false, hasSummary, getPage, sc
           sid: targetSid,
           label,
           ...(page ? { page } : {}),
-          ...(webSearch ? { webSearch: true } : {}),
           ...(tabIds.length ? { attachedTabIds: tabIds } : {}),
         } satisfies ChatRequest);
       } catch (e: any) {
@@ -242,7 +228,6 @@ export function Chat({ url, pageTitle, disabled = false, hasSummary, getPage, sc
         value={input} onChange={setInput} onSubmit={submit} disabled={disabled} canSend={canSend}
         slashItems={showSlash ? items : []} onPickSlash={pickSlash}
         quickItems={busy ? [] : quickItems(skills, t)} onPickQuick={pickQuick} inputRef={inputRef}
-        webSearch={webSearch} onToggleWebSearch={toggleWebSearch}
         attachedTabs={attachedTabs} onAttachTab={attachTab} onRemoveTab={removeTab}
         openTabs={openTabs} openTabsLoading={openTabsLoading} onRequestOpenTabs={requestOpenTabs}
         status={sid === MAIN_ID ? '' : t.current(sessionLabel(getSession(state!, sid)!, lang))}

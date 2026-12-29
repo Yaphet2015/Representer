@@ -182,9 +182,6 @@ const zh = {
   onboardShowAgain: '重新查看引导',
   onboardTitle: '欢迎使用 Representer',
   // external search & @Tab context
-  webSearchToggle: '公网联网搜索（无 Cookie）',
-  webSearchOn: '公网联网已开启（无 Cookie）',
-  webSearchOff: '开启公网联网搜索（无 Cookie）',
   attachTab: '引用已打开的标签页 (@Tab)',
   attachTabHint: '输入关键词筛选当前窗口标签页…',
   attachTabEmpty: '当前窗口没有可引用的其他网页标签',
@@ -200,7 +197,7 @@ const zh = {
   sourceKindNote: '本地笔记',
   sourceExternalNote: '以下为当前页之外的外部补充来源',
   navSearch: '联网搜索',
-  searchDesc: '追问开启公网联网时使用的搜索服务（可选）。所有联网与公开链接抓取均严格不携带浏览器 Cookie。',
+  searchDesc: '追问默认支持读取公开网页链接。配置可选的搜索服务后，追问会按需自动使用该服务进行联网搜索。',
   searchProviderLabel: '搜索服务',
   searchProviderNone: '未配置（仅支持读取公开链接）',
   searchProviderTavily: 'Tavily',
@@ -210,7 +207,7 @@ const zh = {
   searchApiKeyPlaceholder: '填入所选搜索服务的 API Key',
   searchBaseUrlLabel: 'SearXNG 地址',
   searchBaseUrlPlaceholder: 'https://search.example.com',
-  searchPrivacyNote: '仅在你手动打开输入框旁的地球开关时才会发起公网请求，且永不附带 Cookie。',
+  searchPrivacyNote: '所有公开网页读取和联网搜索请求均严格不携带浏览器 Cookie 或登录凭据。',
   // prompt
   replyLanguage: 'Simplified Chinese',
 };
@@ -382,9 +379,6 @@ const en: Messages = {
   onboardShowAgain: 'Show onboarding again',
   onboardTitle: 'Welcome to Representer',
   // external search & @Tab context
-  webSearchToggle: 'Public web search (no cookies)',
-  webSearchOn: 'Public web enabled (no cookies)',
-  webSearchOff: 'Enable public web search (no cookies)',
   attachTab: 'Attach open tab (@Tab)',
   attachTabHint: 'Filter open tabs in this window…',
   attachTabEmpty: 'No other http(s) tabs open in this window',
@@ -400,7 +394,7 @@ const en: Messages = {
   sourceKindNote: 'Local note',
   sourceExternalNote: 'External context outside the current page',
   navSearch: 'Web Search',
-  searchDesc: 'Optional search provider used when you turn on Public Web in chat. All web requests strictly omit browser cookies.',
+  searchDesc: 'Follow-up chat can read public web links by default. Once you configure an optional search provider, follow-up chat automatically uses it to search the web when needed.',
   searchProviderLabel: 'Search provider',
   searchProviderNone: 'Not configured (public URL fetch only)',
   searchProviderTavily: 'Tavily',
@@ -410,7 +404,7 @@ const en: Messages = {
   searchApiKeyPlaceholder: 'API key for the selected search provider',
   searchBaseUrlLabel: 'SearXNG Base URL',
   searchBaseUrlPlaceholder: 'https://search.example.com',
-  searchPrivacyNote: 'Public web requests only run when you turn on the globe toggle in chat, and never send cookies.',
+  searchPrivacyNote: 'All public page reads and web search requests strictly omit browser cookies and credentials.',
   replyLanguage: 'English',
 };
 

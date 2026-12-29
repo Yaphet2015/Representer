@@ -2,14 +2,13 @@
 import { Type } from '@earendil-works/pi-ai';
 import { defineTool } from '@earendil-works/pi-durable';
 import { fetchPublicUrl, type FetchPublicUrlDeps } from './public-fetch';
-import { runWebSearch, type WebSearchDeps } from './web-search';
+import { isSearchConfigured, runWebSearch, type WebSearchDeps } from './web-search';
 import { INLINE_TAB_CHARS } from './tabs-context';
 import type { ExtractedTab, SearchConfig, SourceCollector } from './external-sources';
 
 const textOut = (t: string) => ({ output: [{ type: 'text' as const, text: t }] });
 
 export interface ExternalToolsOptions {
-  webSearchEnabled?: boolean;
   searchConfig?: SearchConfig;
   attachedTabs?: readonly ExtractedTab[];
   sources?: SourceCollector;
@@ -19,15 +18,16 @@ export interface ExternalToolsOptions {
 }
 
 /**
- * Returns external chat tools ONLY for capabilities explicitly enabled for this turn:
- * - web_search + fetch_public_url when webSearchEnabled === true
+ * Default follow-up chat tools:
+ * - fetch_public_url is always available
+ * - web_search is available when the user has configured a complete search provider
  * - read_attached_tab ONLY for user-attached tabs whose content exceeds INLINE_TAB_CHARS
  * Never exposes any tool to list or read unselected browser tabs.
  */
 export function externalChatTools(opts: ExternalToolsOptions) {
   const tools = [];
 
-  if (opts.webSearchEnabled) {
+  if (isSearchConfigured(opts.searchConfig)) {
     tools.push(
       defineTool({
         name: 'web_search',
@@ -57,39 +57,41 @@ export function externalChatTools(opts: ExternalToolsOptions) {
           return textOut(`Web search results (${res.provider}) for "${res.query}":\n\n${lines.join('\n\n')}`);
         },
       }),
-      defineTool({
-        name: 'fetch_public_url',
-        description: 'Fetch and read the main text of a public http(s) webpage without sending browser cookies or credentials. Private/local URLs are blocked.',
-        parameters: Type.Object({
-          url: Type.String({ description: 'Public http:// or https:// URL to fetch' }),
-        }),
-        replay: 'safe',
-        execute: async (args) => {
-          const res = await fetchPublicUrl(args.url, { ...opts.fetchDeps, signal: opts.signal });
-          if (!res.ok) {
-            opts.sources?.add({
-              kind: 'web_fetch',
-              title: args.url,
-              url: res.url,
-              snippet: res.error,
-              status: 'error',
-            });
-            return textOut(`Failed to fetch "${args.url}": ${res.error}`);
-          }
-          opts.sources?.add({
-            kind: 'web_fetch',
-            title: res.title,
-            url: res.url,
-            snippet: res.snippet,
-            status: 'ok',
-          });
-          return textOut(
-            `Title: ${res.title}\nURL: ${res.url}${res.truncated ? ' (truncated)' : ''}\n\n${res.text}`,
-          );
-        },
-      }),
     );
   }
+  tools.push(
+    defineTool({
+      name: 'fetch_public_url',
+      description: 'Fetch and read the main text of a public http(s) webpage without sending browser cookies or credentials. Private/local URLs are blocked.',
+      parameters: Type.Object({
+        url: Type.String({ description: 'Public http:// or https:// URL to fetch' }),
+      }),
+      replay: 'safe',
+      execute: async (args) => {
+        const res = await fetchPublicUrl(args.url, { ...opts.fetchDeps, signal: opts.signal });
+        if (!res.ok) {
+          opts.sources?.add({
+            kind: 'web_fetch',
+            title: args.url,
+            url: res.url,
+            snippet: res.error,
+            status: 'error',
+          });
+          return textOut(`Failed to fetch "${args.url}": ${res.error}`);
+        }
+        opts.sources?.add({
+          kind: 'web_fetch',
+          title: res.title,
+          url: res.url,
+          snippet: res.snippet,
+          status: 'ok',
+        });
+        return textOut(
+          `Title: ${res.title}\nURL: ${res.url}${res.truncated ? ' (truncated)' : ''}\n\n${res.text}`,
+        );
+      },
+    }),
+  );
 
   const longTabs = (opts.attachedTabs ?? []).filter((t) => !t.error && t.content.length > INLINE_TAB_CHARS);
   if (longTabs.length) {

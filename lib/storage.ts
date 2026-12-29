@@ -26,7 +26,6 @@ export const KEYS = {
   panelWidth: 'panelWidth',
   skills: 'skills',
   skillsRecent: 'skillsRecent',
-  webSearchEnabled: 'webSearchEnabled',
 } as const;
 
 export async function loadSettings(kv: KV = chromeKV): Promise<Settings> {
@@ -34,11 +33,6 @@ export async function loadSettings(kv: KV = chromeKV): Promise<Settings> {
   return { ...DEFAULT_SETTINGS, ...raw, search: resolveSearchConfig(raw?.search) };
 }
 export const saveSettings = (s: Settings, kv: KV = chromeKV) => kv.set(KEYS.settings, s);
-
-export async function loadWebSearchEnabled(kv: KV = chromeKV): Promise<boolean> {
-  return (await kv.get(KEYS.webSearchEnabled)) === true;
-}
-export const saveWebSearchEnabled = (enabled: boolean, kv: KV = chromeKV) => kv.set(KEYS.webSearchEnabled, enabled);
 
 /** Subscribe to chrome.storage changes of the given keys; returns an unsubscribe function. */
 export function onStorageChange(keys: string[], fn: () => void): () => void {

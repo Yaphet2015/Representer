@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { LangProvider } from '../components/i18n';
 import { SourceStrip } from '../components/SourceStrip';
 import { Chat } from '../components/Chat';
+import { PdfChat } from '../components/pdf/PdfChat';
 import type { AttachedTab, ExternalSource } from '../lib/types';
 
 const openTabsFixture: AttachedTab[] = [
@@ -88,7 +89,7 @@ describe('SourceStrip', () => {
 });
 
 describe('Chat external search & @Tab UI', () => {
-  it('toggles public web search, attaches/removes @Tab chips, sends them in ChatRequest, and shows SourceStrip', async () => {
+  it('has no web search toggle, attaches/removes @Tab chips, sends them in ChatRequest, and shows SourceStrip', async () => {
     const { container } = render(
       <LangProvider>
         <Chat
@@ -100,14 +101,11 @@ describe('Chat external search & @Tab UI', () => {
       </LangProvider>,
     );
 
-    await waitFor(() => expect(container.querySelector('[data-web-toggle]')).toBeTruthy());
-
-    // Globe toggle defaults OFF and persists ON
-    const webBtn = container.querySelector('[data-web-toggle]') as HTMLButtonElement;
-    expect(webBtn.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(webBtn);
-    expect(webBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(storageMap.get('webSearchEnabled')).toBe(true);
+    await waitFor(() => expect(container.querySelector('[data-tab-btn]')).toBeTruthy());
+    expect(container.querySelector('[data-web-toggle]')).toBeNull();
+    expect(screen.queryByRole('button', { name: /联网|Public web/i })).toBeNull();
+    expect(container.querySelector('[data-plus]')).toBeTruthy();
+    expect(container.querySelector('[data-send]')).toBeTruthy();
 
     // Open @Tab picker by typing '@'
     const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
@@ -131,15 +129,15 @@ describe('Chat external search & @Tab UI', () => {
     fireEvent.click(removeMdn);
     expect(container.querySelector('[data-tab-chip="102"]')).toBeNull();
 
-    // Send message → ChatRequest includes webSearch: true and attachedTabIds: [101], chips cleared
+    // Send message → ChatRequest includes attachedTabIds: [101], chips cleared
     fireEvent.click(container.querySelector('[data-send]') as HTMLButtonElement);
     await waitFor(() => expect(postedRequests.length).toBe(1));
     expect(postedRequests[0]).toMatchObject({
       url: 'https://example.com/article',
       text: '对比一下',
-      webSearch: true,
       attachedTabIds: [101],
     });
+    expect(postedRequests[0]).not.toHaveProperty('webSearch');
     expect(container.querySelector('[data-tab-chip="101"]')).toBeNull();
 
     // Receive live sources + done event → SourceStrip renders on assistant message
@@ -154,5 +152,24 @@ describe('Chat external search & @Tab UI', () => {
     await waitFor(() => expect(container.querySelector('[data-source-strip]')).toBeTruthy());
     expect(container.querySelector('[data-source-toggle]')?.textContent).toContain('联网 · 1 条');
     expect(container.querySelector('[data-source-toggle]')?.textContent).toContain('Tab · 1 个');
+  });
+});
+
+describe('PDF chat default public web UI', () => {
+  it('shows no web search toggle and sends chat without a toggle flag', async () => {
+    const validate = vi.fn(async () => {});
+    const { container } = render(
+      <LangProvider>
+        <PdfChat url="https://example.com/doc.pdf" validate={validate} />
+      </LangProvider>,
+    );
+    expect(container.querySelector('[data-web-toggle]')).toBeNull();
+    expect(screen.queryByRole('button', { name: /联网|Public web/i })).toBeNull();
+    expect(container.querySelector('[data-tab-btn]')).toBeTruthy();
+    fireEvent.change(container.querySelector('textarea')!, { target: { value: 'Read https://example.com/public' } });
+    fireEvent.submit(container.querySelector('form')!);
+    await waitFor(() => expect(postedRequests.length).toBe(1));
+    expect(validate).toHaveBeenCalled();
+    expect(postedRequests[0]).not.toHaveProperty('webSearch');
   });
 });

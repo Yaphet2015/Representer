@@ -16,6 +16,7 @@ import { chatSystem, overviewAgentInstructions, summaryInstructions, summaryInpu
 import type { ChatMessage, ExtractedTab, Settings, Summary } from './types';
 import type { SourceCollector } from './external-sources';
 import { externalChatTools } from './external-tools';
+import { isSearchConfigured } from './web-search';
 
 export interface Provider {
   /** `onDelta` receives the raw JSON text as the model writes it (a provider that does not stream just never calls it) */
@@ -24,7 +25,7 @@ export interface Provider {
   chat(ctx: ChatContext, history: ChatMessage[], input: string, onDelta: (t: string) => void, signal?: AbortSignal): Promise<string>;
 }
 
-export interface ChatContext { title: string; summary: Summary | null; content: string; visual?: PdfVisualSession; webSearch?: boolean; attachedTabs?: readonly ExtractedTab[]; sources?: SourceCollector }
+export interface ChatContext { title: string; summary: Summary | null; content: string; visual?: PdfVisualSession; attachedTabs?: readonly ExtractedTab[]; sources?: SourceCollector }
 
 export interface SummarizeHooks {
   /** the overview agent hands over the summary built so far after each accepted piece */
@@ -108,7 +109,6 @@ export function chatTools(c: ChatContext, s?: Settings, signal?: AbortSignal) {
   const inspect = c.visual ? inspectPdfPageTools(c.visual) : [];
   const page = !c.summary && !isInline(c.content.slice(0, MAX_PAGE_CHARS)) ? readTools(c.content.slice(0, MAX_PAGE_CHARS)) : [];
   const ext = externalChatTools({
-    webSearchEnabled: Boolean(c.webSearch),
     searchConfig: s?.search,
     attachedTabs: c.attachedTabs,
     sources: c.sources,
@@ -121,7 +121,7 @@ export function chatTools(c: ChatContext, s?: Settings, signal?: AbortSignal) {
 async function runVisualChat(s: Settings, lang: Lang, c: ChatContext, history: ChatMessage[], input: string, onDelta: (t: string) => void, signal?: AbortSignal): Promise<string> {
   const tools = chatTools(c, s, signal);
   const instructions = chatSystem(c.title, c.summary, c.content, s.systemPrompt, c.visual?.prompt(), {
-    webSearch: c.webSearch,
+    webSearch: isSearchConfigured(s.search),
     attachedTabs: c.attachedTabs,
   });
   try {

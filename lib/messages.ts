@@ -51,7 +51,6 @@ export interface ChatRequest {
   sid: string;
   label?: string;
   page?: { title: string; content: string };
-  webSearch?: boolean;
   attachedTabIds?: number[];
 }
 export type ChatEvent =

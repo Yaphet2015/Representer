@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CHAT_PORT, rpc, type ChatEvent, type ChatRequest } from '@/lib/messages';
-import { chromeKV, KEYS, onStorageChange } from '@/lib/storage';
 import { MAX_ATTACHED_TABS, parseAtMention, stripAtMention } from '@/lib/tabs-context';
 import { MAIN_ID } from '@/lib/sessions';
 import type { AttachedTab, ChatMessage } from '@/lib/types';
 import { Markdown } from '../Markdown';
 import { SourceStrip } from '../SourceStrip';
 import { filterTabsByQuery, TabChips, TabPicker } from '../TabPicker';
-import { AtSign, Globe } from '../Icons';
+import { AtSign } from '../Icons';
 import { Button } from '../bui/Button';
 import { useT } from '../i18n';
 
@@ -18,7 +17,6 @@ export function PdfChat({ url, validate, ensureVisual }: { url: string; validate
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [webSearch, setWebSearch] = useState(false);
   const [attachedTabs, setAttachedTabs] = useState<AttachedTab[]>([]);
   const [openTabs, setOpenTabs] = useState<AttachedTab[]>([]);
   const [openTabsLoading, setOpenTabsLoading] = useState(false);
@@ -36,12 +34,6 @@ export function PdfChat({ url, validate, ensureVisual }: { url: string; validate
     return () => { alive.current = false; port.current?.disconnect(); };
   }, [url]);
 
-  const webSearchKey = KEYS.webSearchEnabled ?? 'webSearchEnabled';
-  useEffect(() => {
-    const sync = () => { void Promise.resolve(chromeKV?.get?.(webSearchKey)).then((v) => { if (alive.current) setWebSearch(v === true); }); };
-    sync();
-    return onStorageChange([webSearchKey], sync);
-  }, [webSearchKey]);
 
   const atMention = !busy ? parseAtMention(input) : null;
   const tabMenuOpen = !busy && (atMention !== null || tabMenuManual);
@@ -60,11 +52,6 @@ export function PdfChat({ url, validate, ensureVisual }: { url: string; validate
   useEffect(() => { setTabActive(0); }, [tabQuery, tabMenuOpen]);
   useEffect(() => { if (tabMenuOpen) requestOpenTabs(); }, [tabMenuOpen, requestOpenTabs]);
 
-  const toggleWebSearch = () => {
-    const next = !webSearch;
-    setWebSearch(next);
-    void chromeKV?.set?.(webSearchKey, next);
-  };
   const attachTab = (tab: AttachedTab) => {
     setAttachedTabs((prev) => (prev.some((x) => x.tabId === tab.tabId) || prev.length >= MAX_ATTACHED_TABS ? prev : [...prev, tab]));
     if (atMention !== null) setInput(stripAtMention(input));
@@ -106,7 +93,6 @@ export function PdfChat({ url, validate, ensureVisual }: { url: string; validate
         url,
         text,
         sid: sid.current,
-        ...(webSearch ? { webSearch: true } : {}),
         ...(tabIds.length ? { attachedTabIds: tabIds } : {}),
       } satisfies ChatRequest);
     } catch (e) { if (alive.current) { setError(e instanceof Error ? e.message : String(e)); setBusy(false); } }
@@ -160,20 +146,6 @@ export function PdfChat({ url, validate, ensureVisual }: { url: string; validate
       />
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            data-web-toggle
-            aria-pressed={webSearch}
-            aria-label={webSearch ? t.webSearchOn : t.webSearchOff}
-            title={webSearch ? t.webSearchOn : t.webSearchOff}
-            disabled={busy}
-            onClick={toggleWebSearch}
-            className={`grid size-7 place-items-center rounded-lg border transition-colors disabled:opacity-50 ${
-              webSearch ? 'border-accent-ring bg-accent-tint text-accent-ink' : 'border-line text-ink-2 hover:bg-hover'
-            }`}
-          >
-            <Globe className="size-4" />
-          </button>
           <button
             type="button"
             data-tab-btn

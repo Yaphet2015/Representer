@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 import type { AttachedTab } from '@/lib/types';
 import { parseAtMention, stripAtMention } from '@/lib/tabs-context';
 import { useT } from './i18n';
-import { AtSign, Globe, Plus } from './Icons';
+import { AtSign, Plus } from './Icons';
 import { SlashMenu, slashKeyAction, type SlashItem } from './SlashMenu';
 import { filterTabsByQuery, TabChips, TabPicker } from './TabPicker';
 
@@ -18,9 +18,6 @@ interface Props {
   /** every quick action, for the + menu; picking one uses what is typed as its input */
   quickItems: SlashItem[]; onPickQuick(it: SlashItem): void;
   inputRef: RefObject<HTMLTextAreaElement | null>;
-  /** Public web search toggle (default OFF, persisted in chrome.storage.local) */
-  webSearch?: boolean;
-  onToggleWebSearch?: () => void;
   /** Explicit @Tab multi-tab attachment */
   attachedTabs?: readonly AttachedTab[];
   onAttachTab?: (tab: AttachedTab) => void;
@@ -38,13 +35,12 @@ export function openMenu(slash: SlashItem[], quick: SlashItem[], plusOpen: boole
 }
 
 /**
- * Floating glass composer (G2) with the quick-actions + button (H5b), public web globe toggle, and explicit @Tab picker:
+ * Floating glass composer (G2) with the quick-actions + button (H5b), and explicit @Tab picker:
  * auto-growing input (1–6 lines, then scroll), "/" / "+" and "@" menus sharing one clean keyboard model (↑↓, Tab/Enter, Esc).
  */
 export function Composer({
   value, onChange, onSubmit, disabled, canSend, status,
   slashItems, onPickSlash, quickItems, onPickQuick, inputRef,
-  webSearch = false, onToggleWebSearch,
   attachedTabs = [], onAttachTab, onRemoveTab,
   openTabs = [], openTabsLoading = false, onRequestOpenTabs,
 }: Props) {
@@ -163,25 +159,6 @@ export function Composer({
           >
             <Plus className={`size-4 transition-transform duration-200 ease-out motion-reduce:transition-none ${plusOn ? 'rotate-45' : ''}`} />
           </button>
-          {onToggleWebSearch && (
-            <button
-              type="button"
-              data-web-toggle
-              aria-pressed={webSearch}
-              aria-label={webSearch ? t.webSearchOn : t.webSearchOff}
-              title={webSearch ? t.webSearchOn : t.webSearchOff}
-              disabled={disabled}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={(e) => { e.stopPropagation(); onToggleWebSearch(); }}
-              className={`grid size-7 shrink-0 place-items-center rounded-lg transition-[background-color,color] duration-150 disabled:opacity-50 ${
-                webSearch
-                  ? 'bg-[color-mix(in_srgb,var(--accent)_16%,rgba(var(--glass-rgb),.6))] text-accent-ink'
-                  : 'text-ink-2 enabled:hover:bg-hover'
-              }`}
-            >
-              <Globe className="size-4" />
-            </button>
-          )}
           {onAttachTab && (
             <button
               type="button"
