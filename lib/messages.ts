@@ -4,7 +4,7 @@ import type { OverviewStatus } from './overview-agent';
 import type { VisualInspectReport } from './pdf-visual';
 import type { TestResult } from './models';
 import type { SessionsState } from './sessions';
-import type { Settings, Summary } from './types';
+import type { AttachedTab, ExternalSource, Settings, Summary } from './types';
 import type { Anchors } from './locate';
 
 /** request → response payload, keyed by message type */
@@ -21,6 +21,8 @@ export interface Api {
   newSession: { req: { url: string }; res: { state: SessionsState; id: string } };
   closeSession: { req: { url: string; id: string }; res: { state: SessionsState } };
   setActiveSession: { req: { url: string; id: string }; res: { state: SessionsState } };
+  /** List readable http(s) tabs in the current window for explicit @Tab attachment. */
+  listOpenTabs: { req: { excludeUrl?: string }; res: { tabs: AttachedTab[] } };
   /** Content scripts cannot call openOptionsPage; the worker opens the options page. */
   openOptions: { req: {}; res: {} };
 }
@@ -43,8 +45,20 @@ export async function rpc<K extends MsgType>(type: K, req: Api[K]['req']): Promi
 /** Streaming chat over a long-lived port. */
 export const CHAT_PORT = 'chat';
 /** `page` is sent when the page has no summary: its text becomes the chat's attachment */
-export interface ChatRequest { url: string; text: string; sid: string; label?: string; page?: { title: string; content: string } }
-export type ChatEvent = { delta: string } | { done: true; text?: string } | { error: string };
+export interface ChatRequest {
+  url: string;
+  text: string;
+  sid: string;
+  label?: string;
+  page?: { title: string; content: string };
+  webSearch?: boolean;
+  attachedTabIds?: number[];
+}
+export type ChatEvent =
+  | { delta: string }
+  | { sources: ExternalSource[] }
+  | { done: true; text?: string; sources?: ExternalSource[] }
+  | { error: string };
 
 /**
  * Streaming overview over a long-lived port: the tab sends one SummaryRequest, the background answers with the model's

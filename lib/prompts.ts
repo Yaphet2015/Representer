@@ -1,4 +1,5 @@
-import type { Summary } from './types';
+import type { ExtractedTab, Summary } from './types';
+import { formatAttachedTabsPrompt } from './tabs-context';
 import { ICON_TYPES } from './types';
 
 export const MAX_CONTENT_CHARS = 60000;
@@ -79,12 +80,30 @@ export function withPdfVisual(text: string, catalog?: string): string {
  * With a summary: the summary JSON plus the page text, as before. Without one (cancelled, failed or not generated
  * yet): the page is an attachment (page.md) the model reads on demand, see lib/attachment.ts.
  */
-export function chatSystem(title: string, summary: Summary | null | undefined, content: string, custom?: string, visualCatalog?: string) {
+export interface ChatExternalPrompt {
+  webSearch?: boolean;
+  attachedTabs?: readonly ExtractedTab[];
+}
+
+function externalContextGuide(ext?: ChatExternalPrompt): string {
+  if (!ext?.webSearch && !ext?.attachedTabs?.length) return '';
+  const parts: string[] = [];
+  if (ext.webSearch) {
+    parts.push('Public web access is enabled for this turn: you may call web_search({ query }) or fetch_public_url({ url }) when information outside the current page is needed. All web requests omit browser cookies. Clearly distinguish external web facts from the current page and cite URLs when referencing external pages.');
+  }
+  if (ext.attachedTabs?.length) {
+    parts.push(formatAttachedTabsPrompt(ext.attachedTabs));
+  }
+  return parts.join('\n\n') + '\n';
+}
+
+export function chatSystem(title: string, summary: Summary | null | undefined, content: string, custom?: string, visualCatalog?: string, external?: ChatExternalPrompt) {
+  const extBlock = externalContextGuide(external);
   if (!summary) {
     return withUserPrompt(`You are a helpful assistant answering questions about the web page "${title}".
 ${userFirst(custom)}
 ${attachmentPrompt(title, content)}
-${visualCatalog ? `${pdfVisualGuide()}\n${visualCatalog}\n` : ''}${CHAT_RULES}`, custom, CHAT_NOTE);
+${visualCatalog ? `${pdfVisualGuide()}\n${visualCatalog}\n` : ''}${extBlock}${CHAT_RULES}`, custom, CHAT_NOTE);
   }
   return withUserPrompt(`You are a helpful assistant answering questions about the web page "${title}".
 ${userFirst(custom)}
@@ -93,5 +112,5 @@ Page content (Markdown):
 <page_content>
 ${stripMarkers(content).slice(0, MAX_CONTENT_CHARS)}
 </page_content>
-${visualCatalog ? `${pdfVisualGuide()}\n${visualCatalog}\n` : ''}${CHAT_RULES}`, custom, CHAT_NOTE);
+${visualCatalog ? `${pdfVisualGuide()}\n${visualCatalog}\n` : ''}${extBlock}${CHAT_RULES}`, custom, CHAT_NOTE);
 }

@@ -12,6 +12,8 @@ import { serveSummaryPort } from '@/lib/summarize-stream';
 import { appendMessages, closeSession, forkSession, newSession, setActive } from '@/lib/sessions';
 import { messages, resolveLang, uiLanguage } from '@/lib/i18n';
 import { chromeKV, loadSettings } from '@/lib/storage';
+import { SourceCollector } from '@/lib/external-sources';
+import { extractSelectedTabs, extractTabInPage, filterOpenTabs, isReadableTabUrl, MAX_TAB_CHARS } from '@/lib/tabs-context';
 import type { ChatMessage } from '@/lib/types';
 
 const COMMAND = 'toggle-overlay';
@@ -40,7 +42,7 @@ export default defineBackground(() => {
     void chrome.tabs.create({ url: chrome.runtime.getURL('onboarding.html') });
   });
 
-  type Handlers = { [K in MsgType]: (req: Api[K]['req']) => Promise<Api[K]['res']> };
+  type Handlers = { [K in MsgType]: (req: Api[K]['req'], sender?: chrome.runtime.MessageSender) => Promise<Api[K]['res']> };
   const handlers: Handlers = {
     getCached: async ({ url, hash }) => ({ cached: await cache.getSummary(url, hash) }),
     summarize: async ({ url, title, content, force, anchors }) => {
@@ -65,6 +67,13 @@ export default defineBackground(() => {
     },
     closeSession: async ({ url, id }) => ({ state: await cache.updateSessions(url, (s) => closeSession(s, id)) }),
     setActiveSession: async ({ url, id }) => ({ state: await cache.updateSessions(url, (s) => setActive(s, id)) }),
+    listOpenTabs: async ({ excludeUrl }, sender) => {
+      const query: chrome.tabs.QueryInfo = sender?.tab?.windowId != null
+        ? { windowId: sender.tab.windowId }
+        : { currentWindow: true };
+      const rawTabs = await chrome.tabs.query(query);
+      return { tabs: filterOpenTabs(rawTabs, sender?.tab?.id, excludeUrl) };
+    },
     openOptions: async () => { await chrome.runtime.openOptionsPage(); return {}; },
   };
 
@@ -76,9 +85,9 @@ export default defineBackground(() => {
     };
     if (relay.handle(msg, frameSender, reply)) return true;
 
-    const handler = handlers[(msg as Request)?.type] as ((req: unknown) => Promise<object>) | undefined;
+    const handler = handlers[(msg as Request)?.type] as ((req: unknown, sender?: chrome.runtime.MessageSender) => Promise<object>) | undefined;
     if (!handler) return false;
-    handler(msg).then((r) => reply({ ok: true, ...r }), (e) => reply({ ok: false, error: String(e?.message ?? e) }));
+    handler(msg, sender).then((r) => reply({ ok: true, ...r }), (e) => reply({ ok: false, error: String(e?.message ?? e) }));
     return true;
   });
 
@@ -96,21 +105,51 @@ export default defineBackground(() => {
     });
   });
 
+  const extractTabById = async (tabId: number) => {
+    const tab = await chrome.tabs.get(tabId);
+    if (!isReadableTabUrl(tab.url)) throw new Error('Only http(s) tabs can be attached.');
+    const injected = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: extractTabInPage,
+      args: [MAX_TAB_CHARS],
+    });
+    const result = injected?.[0]?.result as { title: string; url: string; content: string; truncated: boolean } | undefined;
+    if (!result) throw new Error('Unable to read tab content.');
+    return { ...result, favIconUrl: tab.favIconUrl };
+  };
+
   chrome.runtime.onConnect.addListener((port) => {
     if (port.name !== CHAT_PORT) return;
     const ac = new AbortController();
     port.onDisconnect.addListener(() => ac.abort());
     const post = (e: ChatEvent) => { try { port.postMessage(e); } catch { /* */ } };
-    port.onMessage.addListener(async ({ url, text, sid, label, page }: ChatRequest) => {
+    port.onMessage.addListener(async ({ url, text, sid, label, page, webSearch, attachedTabIds }: ChatRequest) => {
       try {
         const { s, lang } = await ctx();
         const c = await chatContext(cache, url, page);
         if (!c) throw new Error(messages(lang).summaryExpired);
+        const collector = new SourceCollector((sources) => post({ sources }));
+        let attachedTabs: Awaited<ReturnType<typeof extractSelectedTabs>>['tabs'] = [];
+        if (attachedTabIds?.length) {
+          const extracted = await extractSelectedTabs(attachedTabIds, extractTabById);
+          attachedTabs = extracted.tabs;
+          if (extracted.sources.length) collector.addMany(extracted.sources);
+        }
         const history = ((await cache.getSessions(url)).sessions.find((x) => x.id === sid)?.messages ?? []).filter((m) => m.content);
-        const out = await providerFor(s, lang).chat({ ...c, visual: visualSession(url) }, history, text, (delta) => post({ delta }), ac.signal);
+        const out = await providerFor(s, lang).chat(
+          { ...c, visual: visualSession(url), webSearch: Boolean(webSearch), attachedTabs, sources: collector },
+          history,
+          text,
+          (delta) => post({ delta }),
+          ac.signal,
+        );
+        const sources = collector.list();
         const userMsg: ChatMessage = label ? { role: 'user', content: text, label } : { role: 'user', content: text };
-        await cache.updateSessions(url, (s) => appendMessages(s, sid, [userMsg, { role: 'assistant', content: out }]));
-        post({ done: true, text: out });
+        const assistantMsg: ChatMessage = sources.length
+          ? { role: 'assistant', content: out, sources }
+          : { role: 'assistant', content: out };
+        await cache.updateSessions(url, (st) => appendMessages(st, sid, [userMsg, assistantMsg]));
+        post({ done: true, text: out, ...(sources.length ? { sources } : {}) });
       } catch (e: any) {
         post({ error: String(e?.message ?? e) });
       }
