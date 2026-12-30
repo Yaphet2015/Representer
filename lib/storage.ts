@@ -8,9 +8,9 @@ export interface KV {
 }
 
 export const chromeKV: KV = {
-  async get(k) { return (await chrome.storage.local.get(k))[k]; },
-  async set(k, v) { await chrome.storage.local.set({ [k]: v }); },
-  async remove(k) { await chrome.storage.local.remove(k); },
+  async get(k) { return (await chrome.storage?.local?.get?.(k))?.[k]; },
+  async set(k, v) { await chrome.storage?.local?.set?.({ [k]: v }); },
+  async remove(k) { await chrome.storage?.local?.remove?.(k); },
 };
 
 /** In-memory KV (tests). Values are cloned like chrome.storage does. */
@@ -20,16 +20,23 @@ export function memKV(): KV {
 }
 
 /** Storage keys (single source of truth). */
-export const KEYS = { settings: 'settings', panelWidth: 'panelWidth', skills: 'skills', skillsRecent: 'skillsRecent' } as const;
+export const KEYS = {
+  settings: 'settings',
+  panelWidth: 'panelWidth',
+  skills: 'skills',
+  skillsRecent: 'skillsRecent',
+} as const;
 
 export async function loadSettings(kv: KV = chromeKV): Promise<Settings> {
-  return { ...DEFAULT_SETTINGS, ...((await kv.get(KEYS.settings)) as Partial<Settings> | undefined) };
+  const raw = (await kv.get(KEYS.settings)) as (Partial<Settings> & { search?: unknown }) | undefined;
+  const { search: _legacySearch, ...saved } = raw ?? {};
+  return { ...DEFAULT_SETTINGS, ...saved };
 }
 export const saveSettings = (s: Settings, kv: KV = chromeKV) => kv.set(KEYS.settings, s);
 
 /** Subscribe to chrome.storage changes of the given keys; returns an unsubscribe function. */
 export function onStorageChange(keys: string[], fn: () => void): () => void {
   const h = (c: Record<string, unknown>, area: string) => { if (area === 'local' && keys.some((k) => k in c)) fn(); };
-  chrome.storage.onChanged.addListener(h);
-  return () => chrome.storage.onChanged.removeListener(h);
+  chrome.storage?.onChanged?.addListener?.(h);
+  return () => chrome.storage?.onChanged?.removeListener?.(h);
 }

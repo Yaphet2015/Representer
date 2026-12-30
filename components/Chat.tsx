@@ -4,11 +4,13 @@ import { CHAT_PORT, rpc, type ChatEvent, type ChatRequest } from '@/lib/messages
 import { chromeKV, KEYS, onStorageChange } from '@/lib/storage';
 import { getSession, MAIN_ID, parseNew, parseSide, sessionLabel, type SessionsState } from '@/lib/sessions';
 import { createSkillStore, localizeSkill, renderTemplate, type Skill } from '@/lib/skills';
-import type { ChatMessage } from '@/lib/types';
+import { MAX_ATTACHED_TABS } from '@/lib/tabs-context';
+import type { AttachedTab, ChatMessage } from '@/lib/types';
 import { SessionChips } from './SessionChips';
 import { Composer } from './Composer';
 import { Markdown } from './Markdown';
 import { CopyButton } from './CopyButton';
+import { SourceStrip } from './SourceStrip';
 import { messageMarkdown } from '@/lib/copy';
 import { SettingsLead } from './Capsule';
 import { quickItems, slashItems, type SlashItem } from './SlashMenu';
@@ -25,6 +27,9 @@ export function Chat({ url, pageTitle, disabled = false, hasSummary, getPage, sc
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [skills, setSkills] = useState<Skill[]>([]);
+  const [attachedTabs, setAttachedTabs] = useState<AttachedTab[]>([]);
+  const [openTabs, setOpenTabs] = useState<AttachedTab[]>([]);
+  const [openTabsLoading, setOpenTabsLoading] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastSelection = useRef('');
@@ -56,27 +61,66 @@ export function Chat({ url, pageTitle, disabled = false, hasSummary, getPage, sc
   // bottom padding, leaving the last message under the floating skills row. Also re-run on session switch/fork.
   useEffect(() => { const el = end.current?.parentElement; if (el) el.scrollTop = el.scrollHeight; }, [sid, messages.length, messages[messages.length - 1]?.content]);
 
+  const requestOpenTabs = useCallback(() => {
+    setOpenTabsLoading(true);
+    void rpc('listOpenTabs', { excludeUrl: url }).then((r) => {
+      if (r.ok) setOpenTabs(r.tabs);
+      setOpenTabsLoading(false);
+    });
+  }, [url]);
+
+  const attachTab = (tab: AttachedTab) => {
+    setAttachedTabs((prev) => (prev.some((x) => x.tabId === tab.tabId) || prev.length >= MAX_ATTACHED_TABS ? prev : [...prev, tab]));
+  };
+  const removeTab = (tabId: number) => {
+    setAttachedTabs((prev) => prev.filter((x) => x.tabId !== tabId));
+  };
+
   const patchMessages = (id: string, f: (m: ChatMessage[]) => ChatMessage[]) =>
     setState((s) => s && { ...s, sessions: s.sessions.map((x) => (x.id === id ? { ...x, messages: f(x.messages) } : x)) });
 
   const stream = (text: string, targetSid: string, label?: string) => {
+    const tabIds = attachedTabs.map((x) => x.tabId);
+    if (tabIds.length) setAttachedTabs([]);
     setBusy(true);
     patchMessages(targetSid, (m) => [...m, { role: 'user', content: text, ...(label ? { label } : {}) }, { role: 'assistant', content: '' }]);
     const port = chrome.runtime.connect({ name: CHAT_PORT });
-    const patch = (f: (s: string) => string) => patchMessages(targetSid, (m) => { const c = [...m]; c[c.length - 1] = { role: 'assistant', content: f(c[c.length - 1]!.content) }; return c; });
+    const patchLast = (f: (msg: ChatMessage) => ChatMessage) =>
+      patchMessages(targetSid, (m) => { const c = [...m]; c[c.length - 1] = f(c[c.length - 1]!); return c; });
     port.onMessage.addListener((msg: ChatEvent) => {
-      if ('delta' in msg) patch((s) => s + msg.delta);
+      if ('delta' in msg) patchLast((prev) => ({ ...prev, content: prev.content + msg.delta }));
+      else if ('sources' in msg && !('done' in msg)) patchLast((prev) => ({ ...prev, sources: msg.sources }));
       else {
-        if ('done' in msg && msg.text) { const full = msg.text; patch(() => full); }
-        if ('error' in msg) { const err = msg.error; patch((s) => s + (s ? '\n\n' : '') + '⚠️ ' + err); }
+        if ('done' in msg) {
+          patchLast((prev) => ({
+            ...prev,
+            ...(msg.text ? { content: msg.text } : {}),
+            ...(msg.sources?.length ? { sources: msg.sources } : {}),
+          }));
+        }
+        if ('error' in msg) {
+          const err = msg.error;
+          patchLast((prev) => ({ ...prev, content: prev.content + (prev.content ? '\n\n' : '') + '⚠️ ' + err }));
+        }
         setBusy(false); port.disconnect();
       }
     });
     void (async () => {
       let page: ChatRequest['page'];
       if (!hasSummary) { const p = await getPage(); page = { title: p.title, content: p.content }; }
-      try { port.postMessage({ url, text, sid: targetSid, label, ...(page ? { page } : {}) } satisfies ChatRequest); }
-      catch (e: any) { patch((s) => s + (s ? '\n\n' : '') + '⚠️ ' + String(e?.message ?? e)); setBusy(false); }
+      try {
+        port.postMessage({
+          url,
+          text,
+          sid: targetSid,
+          label,
+          ...(page ? { page } : {}),
+          ...(tabIds.length ? { attachedTabIds: tabIds } : {}),
+        } satisfies ChatRequest);
+      } catch (e: any) {
+        patchLast((prev) => ({ ...prev, content: prev.content + (prev.content ? '\n\n' : '') + '⚠️ ' + String(e?.message ?? e) }));
+        setBusy(false);
+      }
     })();
   };
 
@@ -143,7 +187,7 @@ export function Chat({ url, pageTitle, disabled = false, hasSummary, getPage, sc
       <SettingsLead className="h-11 shrink-0" />
       {state && <div className="shrink-0"><SessionChips state={state} onSwitch={switchTo} onClose={closeIt} onNew={() => { void openNew(); }} disabled={busy || disabled} /></div>}
       {/* messages start under the session row (or the capsule, before sessions load) and scroll beneath it; the bottom padding lets the last message scroll clear of the floating composer */}
-      <div ref={scrollRef} className="rp-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 pt-3 pb-[150px]">
+      <div ref={scrollRef} className="rp-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 pt-3 pb-[170px]">
         {!messages.length && (
           <p className="pt-8 text-center text-[13px] leading-relaxed text-ink-3">
             {sid === MAIN_ID ? t.emptyMain : state && getSession(state, sid)?.parent ? t.emptySide : t.emptyChat}<br />{!hasSummary && <><span data-no-summary-note>{t.noSummaryChat}</span><br /></>}<span data-quick-hint>{t.quickHintPre}<span className="text-ink-2">+</span>{t.quickHintMid}<span className="text-ink-2">/</span>{t.quickHintPost}</span>
@@ -160,6 +204,7 @@ export function Chat({ url, pageTitle, disabled = false, hasSummary, getPage, sc
             </div>
           ) : (
             <div key={i} data-msg="assistant" className="group">
+              <SourceStrip sources={m.sources} />
               <div className="break-words text-[13px] leading-[1.65] text-ink">
                 {streaming && !m.content ? (
                   <span className="rp-thinking" role="status"><i /><i /><i /><span>{t.thinking}</span></span>
@@ -183,6 +228,8 @@ export function Chat({ url, pageTitle, disabled = false, hasSummary, getPage, sc
         value={input} onChange={setInput} onSubmit={submit} disabled={disabled} canSend={canSend}
         slashItems={showSlash ? items : []} onPickSlash={pickSlash}
         quickItems={busy ? [] : quickItems(skills, t)} onPickQuick={pickQuick} inputRef={inputRef}
+        attachedTabs={attachedTabs} onAttachTab={attachTab} onRemoveTab={removeTab}
+        openTabs={openTabs} openTabsLoading={openTabsLoading} onRequestOpenTabs={requestOpenTabs}
         status={sid === MAIN_ID ? '' : t.current(sessionLabel(getSession(state!, sid)!, lang))}
       />
     </div>

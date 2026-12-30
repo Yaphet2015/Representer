@@ -181,6 +181,21 @@ const zh = {
   onboardPdfBadge: 'PDF',
   onboardShowAgain: '重新查看引导',
   onboardTitle: '欢迎使用 Representer',
+  // external search & @Tab context
+  attachTab: '引用已打开的标签页 (@Tab)',
+  attachTabHint: '输入关键词筛选当前窗口标签页…',
+  attachTabEmpty: '当前窗口没有可引用的其他网页标签',
+  attachTabLoading: '正在读取已打开的标签页…',
+  removeTab: (title: string) => `移除标签页 ${title}`,
+  sourcesLabel: '外部来源',
+  sourceWebCount: (n: number) => `联网 · ${n} 条`,
+  sourceTabCount: (n: number) => `Tab · ${n} 个`,
+  sourceNoteCount: (n: number) => `本地笔记 · ${n} 篇`,
+  sourceKindSearch: '搜索',
+  sourceKindFetch: '网页',
+  sourceKindTab: 'Tab',
+  sourceKindNote: '本地笔记',
+  sourceExternalNote: '以下为当前页之外的外部补充来源',
   // prompt
   replyLanguage: 'Simplified Chinese',
 };
@@ -351,6 +366,21 @@ const en: Messages = {
   onboardPdfBadge: 'PDF',
   onboardShowAgain: 'Show onboarding again',
   onboardTitle: 'Welcome to Representer',
+  // external search & @Tab context
+  attachTab: 'Attach open tab (@Tab)',
+  attachTabHint: 'Filter open tabs in this window…',
+  attachTabEmpty: 'No other http(s) tabs open in this window',
+  attachTabLoading: 'Loading open tabs…',
+  removeTab: (title: string) => `Remove tab ${title}`,
+  sourcesLabel: 'External sources',
+  sourceWebCount: (n: number) => `Web · ${n}`,
+  sourceTabCount: (n: number) => `Tabs · ${n}`,
+  sourceNoteCount: (n: number) => `Notes · ${n}`,
+  sourceKindSearch: 'Search',
+  sourceKindFetch: 'Web',
+  sourceKindTab: 'Tab',
+  sourceKindNote: 'Local note',
+  sourceExternalNote: 'External context outside the current page',
   replyLanguage: 'English',
 };
 
