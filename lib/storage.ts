@@ -1,6 +1,5 @@
 /** All chrome.storage.local access goes through a tiny KV interface so logic stays testable. */
 import { DEFAULT_SETTINGS, type Settings } from './types';
-import { resolveSearchConfig } from './external-sources';
 
 export interface KV {
   get(key: string): Promise<unknown>;
@@ -29,8 +28,9 @@ export const KEYS = {
 } as const;
 
 export async function loadSettings(kv: KV = chromeKV): Promise<Settings> {
-  const raw = (await kv.get(KEYS.settings)) as Partial<Settings> | undefined;
-  return { ...DEFAULT_SETTINGS, ...raw, search: resolveSearchConfig(raw?.search) };
+  const raw = (await kv.get(KEYS.settings)) as (Partial<Settings> & { search?: unknown }) | undefined;
+  const { search: _legacySearch, ...saved } = raw ?? {};
+  return { ...DEFAULT_SETTINGS, ...saved };
 }
 export const saveSettings = (s: Settings, kv: KV = chromeKV) => kv.set(KEYS.settings, s);
 

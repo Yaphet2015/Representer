@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ExternalSource } from '@/lib/types';
 import { sourceDomain } from '@/lib/external-sources';
-import { useT } from './i18n';
+import { useLang, useT } from './i18n';
 import { BulletIcons, ChevronRight, ExternalLink, Globe, TabIcon } from './Icons';
 
 export function summarizeSourceGroups(sources: readonly ExternalSource[]) {
@@ -19,10 +19,20 @@ export function summarizeSourceGroups(sources: readonly ExternalSource[]) {
 /** Compact, collapsible attribution bar rendered above assistant answers that used external sources. */
 export function SourceStrip({ sources }: { sources?: readonly ExternalSource[] }) {
   const t = useT();
+  const lang = useLang();
   const [open, setOpen] = useState(false);
 
   if (!sources?.length) return null;
   const counts = summarizeSourceGroups(sources);
+  const snippetOf = (src: ExternalSource): string | undefined => {
+    const e = src.searchError;
+    if (!e || lang !== 'zh-CN') return src.snippet;
+    const detail = [e.httpStatus ? 'HTTP ' + e.httpStatus : '', e.retryAfter ? 'Retry-After: ' + e.retryAfter : ''].filter(Boolean).join('；');
+    const suffix = detail ? '（' + detail + '）' : '';
+    if (e.code === 'rate_limited') return 'DuckDuckGo 网页搜索触发了限流或反自动化验证' + suffix + '，请稍后重试。';
+    if (e.code === 'timeout') return 'DuckDuckGo 网页搜索超时，请稍后重试。';
+    return 'DuckDuckGo 网页搜索失败' + suffix + '：' + (src.snippet || '');
+  };
 
   const kindLabel = (kind: ExternalSource['kind']) => {
     if (kind === 'web_search') return t.sourceKindSearch;
@@ -63,6 +73,14 @@ export function SourceStrip({ sources }: { sources?: readonly ExternalSource[] }
         <ChevronRight className={`size-3 shrink-0 text-ink-3 transition-transform duration-150 ${open ? 'rotate-90' : ''}`} />
       </button>
 
+      {!open && sources.some((src) => src.status === 'error') && (
+        <div role="status" className="mt-1 space-y-0.5 text-[11.5px] leading-snug text-red">
+          {sources.filter((src) => src.status === 'error').map((src) => (
+            <p key={src.id} className="break-words">{snippetOf(src) || src.title}</p>
+          ))}
+        </div>
+      )}
+
       {open && (
         <div
           data-source-list
@@ -96,7 +114,7 @@ export function SourceStrip({ sources }: { sources?: readonly ExternalSource[] }
                       {domain && <div className="truncate text-[11px] text-ink-3">{domain}</div>}
                       {src.snippet && (
                         <p className={`mt-0.5 line-clamp-2 text-[11.5px] leading-snug ${src.status === 'error' ? 'text-red' : 'text-ink-2'}`}>
-                          {src.snippet}
+                          {snippetOf(src)}
                         </p>
                       )}
                     </div>

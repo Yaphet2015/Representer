@@ -2,33 +2,31 @@
 import { Type } from '@earendil-works/pi-ai';
 import { defineTool } from '@earendil-works/pi-durable';
 import { fetchPublicUrl, type FetchPublicUrlDeps } from './public-fetch';
-import { isSearchConfigured, runWebSearch, type WebSearchDeps } from './web-search';
+import { DUCKDUCKGO_SEARCH_URL, webSearch, WebSearchError, type WebSearchOptions } from './web-search';
+import { AbortError } from './abort';
 import { INLINE_TAB_CHARS } from './tabs-context';
-import type { ExtractedTab, SearchConfig, SourceCollector } from './external-sources';
+import type { ExtractedTab, SourceCollector } from './external-sources';
 
 const textOut = (t: string) => ({ output: [{ type: 'text' as const, text: t }] });
 
 export interface ExternalToolsOptions {
-  searchConfig?: SearchConfig;
   attachedTabs?: readonly ExtractedTab[];
   sources?: SourceCollector;
   signal?: AbortSignal;
   fetchDeps?: FetchPublicUrlDeps;
-  searchDeps?: WebSearchDeps;
+  searchDeps?: Pick<WebSearchOptions, 'fetchImpl' | 'timeoutMs'>;
 }
 
 /**
  * Default follow-up chat tools:
- * - fetch_public_url is always available
- * - web_search is available when the user has configured a complete search provider
+ * - web_search and fetch_public_url are always available
  * - read_attached_tab ONLY for user-attached tabs whose content exceeds INLINE_TAB_CHARS
  * Never exposes any tool to list or read unselected browser tabs.
  */
 export function externalChatTools(opts: ExternalToolsOptions) {
   const tools = [];
 
-  if (isSearchConfigured(opts.searchConfig)) {
-    tools.push(
+  tools.push(
       defineTool({
         name: 'web_search',
         description: 'Search the public web for up-to-date facts or background outside the current page. Requests never send browser cookies.',
@@ -38,11 +36,33 @@ export function externalChatTools(opts: ExternalToolsOptions) {
         }),
         replay: 'safe',
         execute: async (args) => {
-          const res = await runWebSearch(args.query, opts.searchConfig, args.maxResults, {
-            ...opts.searchDeps,
-            signal: opts.signal,
-          });
-          if (!res.ok) return textOut(res.error);
+          let res: Awaited<ReturnType<typeof webSearch>>;
+          try {
+            res = await webSearch(args.query, { ...opts.searchDeps, maxResults: args.maxResults, signal: opts.signal });
+          } catch (e) {
+            if (e instanceof AbortError || opts.signal?.aborted) throw e;
+            const error = e instanceof WebSearchError
+              ? e
+              : new WebSearchError('network_error', 'DuckDuckGo web search failed: ' + (e instanceof Error ? e.message : String(e)));
+            opts.sources?.add({
+              kind: 'web_search',
+              title: error.code === 'rate_limited' ? 'DuckDuckGo' : 'DuckDuckGo — ' + args.query,
+              url: DUCKDUCKGO_SEARCH_URL + '?q=' + encodeURIComponent(args.query),
+              snippet: error.message,
+              status: 'error',
+              searchError: {
+                code: error.code,
+                ...(error.status !== undefined ? { httpStatus: error.status } : {}),
+                ...(error.retryAfter ? { retryAfter: error.retryAfter } : {}),
+              },
+            });
+            return textOut(
+              'Web search failed [' + error.code + ']: ' + error.message +
+              (error.code === 'rate_limited'
+                ? '\nTell the user clearly that web search hit DuckDuckGo\'s rate limit or anti-bot check. Do not repeat the search in this turn. This does not mean there are no results. Do not invent facts.'
+                : '\nTell the user that web search failed. This does not mean there are no results. Do not invent facts.'),
+            );
+          }
           if (!res.hits.length) return textOut(`No public web results found for "${res.query}".`);
           opts.sources?.addMany(
             res.hits.map((h) => ({
@@ -58,7 +78,6 @@ export function externalChatTools(opts: ExternalToolsOptions) {
         },
       }),
     );
-  }
   tools.push(
     defineTool({
       name: 'fetch_public_url',

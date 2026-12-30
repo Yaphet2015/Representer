@@ -60,7 +60,7 @@ afterEach(() => cleanup());
 describe('SourceStrip', () => {
   it('renders grouped summary counts and expands/collapses details', () => {
     const sources: ExternalSource[] = [
-      { id: 's1', kind: 'web_search', title: 'Tavily Result', url: 'https://docs.example.com/a', snippet: 'Key fact A' },
+      { id: 's1', kind: 'web_search', title: 'DuckDuckGo Result', url: 'https://docs.example.com/a', snippet: 'Key fact A' },
       { id: 's2', kind: 'web_fetch', title: 'Fetched Page', url: 'https://blog.example.com/b', snippet: 'Excerpt B' },
       { id: 's3', kind: 'tab', tabId: 101, title: 'GitHub PR #42', url: 'https://github.com/org/repo/pull/42', snippet: 'PR diff summary' },
     ];
@@ -81,7 +81,7 @@ describe('SourceStrip', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     const list = container.querySelector('[data-source-list]');
     expect(list).toBeTruthy();
-    expect(list?.textContent).toContain('Tavily Result');
+    expect(list?.textContent).toContain('DuckDuckGo Result');
     expect(list?.textContent).toContain('GitHub PR #42');
     const link = list?.querySelector('a[href="https://docs.example.com/a"]');
     expect(link).toBeTruthy();
@@ -171,5 +171,21 @@ describe('PDF chat default public web UI', () => {
     await waitFor(() => expect(postedRequests.length).toBe(1));
     expect(validate).toHaveBeenCalled();
     expect(postedRequests[0]).not.toHaveProperty('webSearch');
+  });
+});
+
+describe('Search error visibility', () => {
+  it('shows a rate-limit error even when the source strip is collapsed', () => {
+    const { container } = render(
+      <LangProvider>
+        <SourceStrip sources={[{
+          id: 'error-1', kind: 'web_search', title: 'DuckDuckGo',
+          url: 'https://html.duckduckgo.com/html/?q=test', status: 'error',
+          snippet: 'DuckDuckGo web search was rate-limited (HTTP 429).',
+        }]} />
+      </LangProvider>,
+    );
+    expect(container.querySelector('[data-source-toggle]')?.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByRole('status').textContent).toContain('HTTP 429');
   });
 });

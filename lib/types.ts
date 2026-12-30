@@ -1,5 +1,5 @@
-import type { ExternalSource, SearchConfig } from './external-sources';
-export type { AttachedTab, ExternalSource, ExternalSourceKind, ExtractedTab, SearchConfig, SearchProvider } from './external-sources';
+import type { ExternalSource } from './external-sources';
+export type { AttachedTab, ExternalSource, ExternalSourceKind, ExtractedTab } from './external-sources';
 
 export type IconType = 'target' | 'lightbulb' | 'list' | 'chart' | 'flag' | 'book' | 'warning' | 'check';
 export const ICON_TYPES: IconType[] = ['target', 'lightbulb', 'list', 'chart', 'flag', 'book', 'warning', 'check'];
@@ -43,8 +43,6 @@ export interface Settings {
   lang?: 'auto' | 'zh-CN' | 'en';
   /** color theme for the options page and the panel */
   theme?: ThemePref;
-  /** optional BYOK public web search configuration */
-  search?: SearchConfig;
 }
 export type ThemePref = 'system' | 'light' | 'dark';
 export const DEFAULT_SETTINGS: Settings = {
@@ -55,5 +53,4 @@ export const DEFAULT_SETTINGS: Settings = {
   systemPrompt: '',
   lang: 'auto',
   theme: 'system',
-  search: { provider: 'none', apiKey: '', baseUrl: '' },
 };

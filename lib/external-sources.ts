@@ -10,6 +10,8 @@ export interface ExternalSource {
   snippet?: string;
   status?: 'ok' | 'error';
   tabId?: number;
+  /** details of a failed web search, for localized display */
+  searchError?: { code: string; httpStatus?: number; retryAfter?: string };
 }
 
 export interface AttachedTab {
@@ -23,32 +25,6 @@ export interface ExtractedTab extends AttachedTab {
   content: string;
   truncated?: boolean;
   error?: string;
-}
-
-export type SearchProvider = 'none' | 'tavily' | 'brave' | 'searxng';
-
-export interface SearchConfig {
-  provider: SearchProvider;
-  apiKey?: string;
-  baseUrl?: string;
-}
-
-export const DEFAULT_SEARCH_CONFIG: SearchConfig = {
-  provider: 'none',
-  apiKey: '',
-  baseUrl: '',
-};
-
-export function resolveSearchConfig(cfg?: Partial<SearchConfig> | null): SearchConfig {
-  const provider: SearchProvider =
-    cfg?.provider === 'tavily' || cfg?.provider === 'brave' || cfg?.provider === 'searxng'
-      ? cfg.provider
-      : 'none';
-  return {
-    provider,
-    apiKey: (cfg?.apiKey ?? '').trim(),
-    baseUrl: (cfg?.baseUrl ?? '').trim(),
-  };
 }
 
 /** Collects and deduplicates external sources during a single assistant turn. */

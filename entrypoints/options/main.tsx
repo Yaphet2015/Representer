@@ -17,11 +17,10 @@ import { LangProvider, useLang, useT } from '@/components/i18n';
 import { useTheme } from '@/components/theme';
 import { Card, Field, Icon, Ic, Input, Kbd, Select, Switch, Tag } from '@/components/options/ui';
 import type { TestResult } from '@/lib/models';
-import { DEFAULT_SETTINGS, type SearchConfig, type SearchProvider, type Settings } from '@/lib/types';
-import { resolveSearchConfig } from '@/lib/external-sources';
+import { DEFAULT_SETTINGS, type Settings } from '@/lib/types';
 
 type Conn = { state: 'idle' } | { state: 'testing' } | { state: 'ok'; ms: number; reply: string } | { state: 'fail'; error: string };
-export const SECTIONS = ['general', 'connection', 'search', 'instructions', 'skills', 'shortcuts', 'history'] as const;
+export const SECTIONS = ['general', 'connection', 'instructions', 'skills', 'shortcuts', 'history'] as const;
 const MAX_PROMPT = 4000;
 /** Mirror the theme into localStorage so public/theme-boot.js can apply it before first paint. */
 export const cacheTheme = (pref: Settings['theme']) => { try { localStorage.setItem('rp-theme', pref ?? 'system'); } catch {} };
@@ -42,7 +41,6 @@ function Options() {
   const [mError, setMError] = useState('');
   const [conn, setConn] = useState<Conn>({ state: 'idle' });
   const [showKey, setShowKey] = useState(false);
-  const [showSearchKey, setShowSearchKey] = useState(false);
   const [active, go] = useActiveSection(SECTIONS);
   const [toast, setToast] = useState<{ msg: string; undo?: () => void; id: number } | null>(null);
   const saver = useMemo(() => createAutosaver<Settings>((v) => saveSettings(v), setStatus), []);
@@ -103,9 +101,7 @@ function Options() {
     : { cls: 'bg-hover text-ink-2', dot: 'bg-ink-3', text: t.stUntested };
   const nav = [
     { id: 'general', label: t.navGeneral, icon: Ic.gear },
-    { id: 'connection', label: t.navConnection, icon: Ic.plug },
-    { id: 'search', label: t.navSearch, icon: Ic.globe },
-    { id: 'instructions', label: t.navInstructions, icon: Ic.pen },
+    { id: 'connection', label: t.navConnection, icon: Ic.plug }, { id: 'instructions', label: t.navInstructions, icon: Ic.pen },
     { id: 'skills', label: t.navSkills, icon: Ic.bolt }, { id: 'shortcuts', label: t.navShortcuts, icon: Ic.kbd },
     { id: 'history', label: t.navHistory, icon: Ic.clock },
   ];
@@ -210,70 +206,6 @@ function Options() {
                 </Field>
               </div>
             </Card>
-
-            {(() => {
-              const sc = resolveSearchConfig(s.search);
-              const updateSearch = (patch: Partial<SearchConfig>, mode: 'debounce' | 'now' = 'debounce') =>
-                update({ search: { ...sc, ...patch } }, mode);
-              return (
-                <Card id="search" data-search-settings title={t.navSearch} desc={t.searchDesc}>
-                  <div className="space-y-4">
-                    <Field label={t.searchProviderLabel} htmlFor="f-search-provider">
-                      <Select
-                        id="f-search-provider"
-                        data-search-provider
-                        aria-label={t.searchProviderLabel}
-                        value={sc.provider}
-                        onChange={(v) => updateSearch({ provider: v as SearchProvider }, 'now')}
-                      >
-                        <option value="none">{t.searchProviderNone}</option>
-                        <option value="tavily">{t.searchProviderTavily}</option>
-                        <option value="brave">{t.searchProviderBrave}</option>
-                        <option value="searxng">{t.searchProviderSearxng}</option>
-                      </Select>
-                    </Field>
-                    {(sc.provider === 'tavily' || sc.provider === 'brave') && (
-                      <Field label={t.searchApiKeyLabel} htmlFor="f-search-key">
-                        <div className="relative">
-                          <Input
-                            id="f-search-key"
-                            data-search-key
-                            type={showSearchKey ? 'text' : 'password'}
-                            value={sc.apiKey ?? ''}
-                            placeholder={t.searchApiKeyPlaceholder}
-                            onChange={(e) => updateSearch({ apiKey: e.target.value })}
-                            onBlur={() => saver.flush()}
-                            className="pr-10"
-                          />
-                          <button
-                            type="button"
-                            aria-label={showSearchKey ? t.hideKey : t.showKey} aria-pressed={showSearchKey}
-                            onClick={() => setShowSearchKey((v) => !v)}
-                            className="absolute right-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-[6px] text-ink-3 hover:bg-hover hover:text-ink-2 focus-visible:shadow-[0_0_0_3px_var(--accent-ring)]"
-                          >
-                            <Icon d={showSearchKey ? Ic.eyeOff : Ic.eye} className="size-4" />
-                          </button>
-                        </div>
-                      </Field>
-                    )}
-                    {sc.provider === 'searxng' && (
-                      <Field label={t.searchBaseUrlLabel} htmlFor="f-search-url">
-                        <Input
-                          id="f-search-url"
-                          data-search-url
-                          type="url"
-                          value={sc.baseUrl ?? ''}
-                          placeholder={t.searchBaseUrlPlaceholder}
-                          onChange={(e) => updateSearch({ baseUrl: e.target.value })}
-                          onBlur={() => saver.flush()}
-                        />
-                      </Field>
-                    )}
-                    <p className="text-[12px] leading-relaxed text-ink-3">{t.searchPrivacyNote}</p>
-                  </div>
-                </Card>
-              );
-            })()}
 
             <Card id="instructions" data-system-prompt title={t.navInstructions} desc={t.instrDesc}
               action={<Button variant="quiet" size="sm" disabled={!s.systemPrompt} onClick={() => { const prev = s.systemPrompt ?? ''; update({ systemPrompt: '' }, 'now'); showToast(t.restored, () => update({ systemPrompt: prev }, 'now')); }}>{t.systemPromptReset}</Button>}>
